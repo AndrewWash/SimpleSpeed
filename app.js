@@ -552,17 +552,23 @@ function nextTrial() {
 
 	const audio = getAudioFromKey(targetNote);
 	if (audio) {
+		console.log('playing note')
 		audio.currentTime = 0;
 		audio.play();
+		setTimeout(() => {
+			console.log('pausing note')
+			audio.pause();
+			audio.currentTime = 0;
+		}, 1500)
 	} else {
 		console.error(`Failed to play audio for target note: ${targetNote}`);
 	}
 
 	setTimeout(() => {
-		audio.pause();
-		audio.currentTime = 0;
+		// audio.pause();
+		// audio.currentTime = 0;
 		startNoteSequence();
-	}, 1500);
+	}, 2000);
 }
 
 function updateStats() {
