@@ -559,6 +559,8 @@ function nextTrial() {
 	}
 
 	setTimeout(() => {
+		audio.pause();
+		audio.currentTime = 0;
 		startNoteSequence();
 	}, 1500);
 }
