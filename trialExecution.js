@@ -156,7 +156,7 @@ export function updatePhaseIndicator() {
 
 // Start note sequence
 export function startNoteSequence(trialOrder, getSelectedOctaves, activeNotes) {
-    document.getElementById('targetNote').textContent = '♪ Listening...';
+    document.getElementById('targetNote').textContent = `Target note is ${getDisplayName(targetNote)}`;
     isSequencePlaying = true;
     currentNoteIndex = 0;
 
