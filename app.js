@@ -892,7 +892,11 @@ function playNextNote() {
 
 	let responded = false;
 	const responseHandler = (e) => {
-		if (e.code === 'Space' && !responded) {
+		// Accept both Space and Backspace keys
+		if ((e.code === 'Space' || e.code === 'Backspace') && !responded) {
+			// Prevent default browser behavior (scrolling for Space, navigation for Backspace)
+			e.preventDefault();
+
 			responded = true;
 			const reactionTime = Date.now() - noteStartTime;
 
