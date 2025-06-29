@@ -12,27 +12,31 @@
         <div class="mode-selection-screen" id="modeSelectionScreen">
             <h1>Simple Speed - Absolute Pitch Trainer</h1>
             <p class="subtitle">Multi-instrument, multi-octave pitch recognition training</p>
-            
+
             <div class="loading-status loading" id="loadingStatus">
                 🎵 Loading audio files...
             </div>
-            
+
             <div class="file-structure-help" id="fileStructureHelp" style="display: none;">
                 <strong>Required File Structure:</strong><br>
                 sounds/<br>
                 ├── piano/<br>
-                │   ├── naturals/ (C3.wav, C4.wav, D3.wav, D4.wav, E3.wav, E4.wav...)<br>
-                │   └── sharps/ (CSharp3.wav, CSharp4.wav, DSharp3.wav, DSharp4.wav...)<br>
+                │   ├── 2/ (A2.wav, ASharp2.wav, B2.wav, C2.wav, CSharp2.wav, ...)<br>
+                │   ├── 3/ (A3.wav, ASharp3.wav, B3.wav, C3.wav, CSharp3.wav, ...)<br>
+                │   ├── 4/ (A4.wav, ASharp4.wav, B4.wav, C4.wav, CSharp4.wav, ...)<br>
+                │   └── 5/ (A5.wav, ASharp5.wav, B5.wav, C5.wav, CSharp5.wav, ...)<br>
                 ├── guitar/<br>
-                │   ├── naturals/ (...same octave naming...)<br>
-                │   └── sharps/ (...same octave naming...)<br>
+                │   ├── 2/ (...same note naming...)<br>
+                │   ├── 3/ (...same note naming...)<br>
+                │   └── 4/ (...same note naming...)<br>
                 └── sax/<br>
-                &nbsp;&nbsp;&nbsp;&nbsp;├── naturals/ (...same octave naming...)<br>
-                &nbsp;&nbsp;&nbsp;&nbsp;└── sharps/ (...same octave naming...)<br><br>
-                <em>Files are named with octave numbers: C3.wav, D4.wav, CSharp2.wav, etc.</em><br>
+                &nbsp;&nbsp;&nbsp;&nbsp;├── 2/ (...same note naming...)<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;├── 3/ (...same note naming...)<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;└── 4/ (...same note naming...)<br><br>
+                <em>Files are named with note and octave: A2.wav, ASharp2.wav, B2.wav, etc.</em><br>
                 <em>App will detect which octaves are available for each instrument.</em>
             </div>
-            
+
             <!-- Instrument Selector -->
             <div class="instrument-selector" id="instrumentSelector">
                 <h3>🎼 Select Instrument</h3>
@@ -48,7 +52,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Octave Selector -->
             <div class="octave-selector" id="octaveSelector">
                 <h3>🔢 Select Octaves</h3>
@@ -65,7 +69,7 @@
                 </div>
                 <div id="multiOctaveLabel"></div>
             </div>
-            
+
             <div class="mode-grid" id="modeGrid" style="display: none;">
                 <div class="mode-card available" id="naturalsMode">
                     <div class="mode-icon">🎹</div>
@@ -73,14 +77,14 @@
                     <div class="mode-description">Train with the 7 natural notes of the C major scale</div>
                     <div class="mode-details">14 trials • C, D, E, F, G, A, B</div>
                 </div>
-                
+
                 <div class="mode-card available" id="chromaticMode">
                     <div class="mode-icon">♯</div>
                     <div class="mode-title">Complete Chromatic</div>
                     <div class="mode-description">Full chromatic scale training with all 12 semitones</div>
                     <div class="mode-details">24 trials • All notes including sharps</div>
                 </div>
-                
+
                 <div class="mode-card coming-soon" id="multiOctaveMode">
                     <div class="coming-soon-badge">COMING SOON</div>
                     <div class="mode-icon">🎼</div>
@@ -88,7 +92,7 @@
                     <div class="mode-description">Train across multiple octaves for advanced pitch recognition</div>
                     <div class="mode-details">Multiple octaves • Extended range</div>
                 </div>
-                
+
                 <div class="mode-card available" id="combinedMode">
                     <div class="mode-icon">🌈</div>
                     <div class="mode-title">Combined Mode</div>
@@ -101,12 +105,12 @@
         <!-- Game Screen -->
         <div class="game-screen" id="gameScreen">
             <button class="back-to-modes" id="backToModes">← Back to Modes</button>
-            
+
             <div class="game-header">
                 <h1>Simple Speed Training <span class="mode-badge" id="modeBadge">NATURALS</span></h1>
                 <p class="subtitle">Respond when you hear the target note!</p>
             </div>
-            
+
             <div class="randomize-option">
                 <div class="toggle-label">🎲 Randomize Trial Order</div>
                 <div class="toggle-container">
@@ -120,11 +124,11 @@
                     Fixed order: C, D, E, F, G, A, B (repeated twice)
                 </div>
             </div>
-            
+
             <div class="phase-indicator" id="phaseIndicator">
                 Ready to start - 14 trials ahead (7 notes × 2 repetitions)
             </div>
-            
+
             <div class="stats">
                 <div class="stat-box">
                     <div class="stat-number" id="trialCount">0</div>
@@ -143,24 +147,24 @@
                     <div class="stat-label">Avg Reaction Time</div>
                 </div>
             </div>
-            
+
             <div class="target-note" id="targetNote">Press Start to Begin</div>
-            
+
             <div class="controls">
                 <button class="start-btn" id="startBtn">Start Training (14 trials)</button>
             </div>
-            
+
             <div class="input-methods" id="inputMethods">
                 <h4>How to Respond:</h4>
                 <p>🖱️ <strong>Desktop:</strong> Press SPACEBAR when you hear the target note</p>
                 <p>📱 <strong>Mobile:</strong> Tap the blue button when you hear the target note</p>
             </div>
-            
+
             <!-- Mobile Response Button -->
             <button class="response-button" id="responseButton">
                 TAP WHEN YOU HEAR TARGET
             </button>
-            
+
             <!-- Fixed Feedback Container -->
             <div class="feedback-container">
                 <div class="feedback empty" id="feedback">Feedback will appear here</div>
@@ -168,6 +172,6 @@
         </div>
     </div>
 
-<script src="app.js"></script>
+<script src="app.js" type="module"></script>
 </body>
 </html>

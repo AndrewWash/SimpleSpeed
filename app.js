@@ -1,3 +1,6 @@
+// Import audioFiles and loadAudioFiles from audioLoader.js
+import { audioFiles, loadAudioFiles } from './audioLoader.js';
+
 // Note arrays for different modes
 const allNotes = ['C', 'CSharp', 'D', 'DSharp', 'E', 'F', 'FSharp', 'G', 'GSharp', 'A', 'ASharp', 'B'];
 const naturalNotes = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
@@ -15,8 +18,6 @@ const baseSharpNotes = ['CSharp', 'DSharp', 'FSharp', 'GSharp', 'ASharp'];
 const allBaseNotes = [...baseNotes, ...baseSharpNotes];
 const octaves = [3, 4, 5];
 
-const filePaths = {};
-const audioFiles = {};
 const instrumentStatus = {};
 let selectedInstrument = 'piano';
 
@@ -51,75 +52,40 @@ const responseButton = document.getElementById('responseButton');
 const inputMethods = document.getElementById('inputMethods');
 
 // Auto-load files on page load
-window.addEventListener('load', loadAudioFiles);
+window.addEventListener('load', initializeAudio);
 
-// CORRECTED: File loading to match your C3.wav format
-async function loadAudioFiles() {
+// Initialize audio and track loading status
+async function initializeAudio() {
 	console.log('Starting automatic file loading for all instruments and octaves...');
 
 	// Initialize instrument status
 	instruments.forEach(instrument => {
 		instrumentStatus[instrument] = { naturals: 0, sharps: 0, total: 0 };
-		filePaths[instrument] = {};
 	});
 
 	try {
-		// Create an array to hold all loading promises
-		const loadingPromises = [];
+		// Load all audio files using the imported function
+		await loadAudioFiles();
 
-		// Build file paths dynamically and load files
+		// Update instrument status based on loaded files
 		instruments.forEach(instrument => {
-			allBaseNotes.forEach(note => {
-				filePaths[instrument][note] = {};
-
-				octaves.forEach(oct => {
-					const folder = baseNotes.includes(note) ? 'naturals' : 'sharps';
-					const path = `sounds/${instrument}/${folder}/${note}${oct}.wav`;
-					// CORRECTED: Key format piano_C3 (no underscore between note and octave)
-					const key = `${instrument}_${note}${oct}`;
-
-					filePaths[instrument][note][oct] = path;
-
-					// Create a promise for each audio file
-					const loadPromise = new Promise((resolve, reject) => {
-						const audio = new Audio();
-						audio.src = path;
-
-						audio.addEventListener('canplaythrough', () => {
-							audioFiles[key] = audio;
-
-							// Track instrument status
-							if (baseNotes.includes(note)) {
-								instrumentStatus[instrument].naturals++;
-							} else {
-								instrumentStatus[instrument].sharps++;
-							}
-							instrumentStatus[instrument].total++;
-
-							console.log(`✓ Loaded: ${key} (${path})`);
-							resolve();
-						});
-
-						audio.addEventListener('error', () => {
-							console.warn(`✗ Missing: ${key} (${path})`);
-							// Resolve anyway to not block the loading process
-							resolve();
-						});
-
-						audio.load();
-					});
-
-					loadingPromises.push(loadPromise);
-				});
-			});
+			for (const octave in audioFiles[instrument]) {
+				for (const note in audioFiles[instrument][octave]) {
+					if (audioFiles[instrument][octave][note].audio) {
+						// Track instrument status
+						if (baseNotes.includes(note.replace(/\d+$/, ''))) {
+							instrumentStatus[instrument].naturals++;
+						} else {
+							instrumentStatus[instrument].sharps++;
+						}
+						instrumentStatus[instrument].total++;
+					}
+				}
+			}
 		});
 
-		// Wait for all files to load, then update status
-		Promise.all(loadingPromises).then(() => {
-			console.log('All audio files finished loading');
-			updateLoadingStatus();
-		});
-
+		// Update loading status
+		updateLoadingStatus();
 	} catch (error) {
 		console.error('Error loading audio files:', error);
 		showFileStructureHelp();
@@ -195,22 +161,26 @@ function selectInstrument(instrument) {
 	console.log(`Selected instrument: ${instrument}`);
 }
 
-// CORRECTED: Octave detection for your file format
+// CORRECTED: Octave detection for the new audioFiles structure
 function updateOctaveAvailability() {
 	const checkboxes = document.querySelectorAll('.octave-checkbox');
 
 	checkboxes.forEach(checkbox => {
 		const octave = checkbox.value;
 
-		// CORRECTED: Check using piano_C3 format
+		// Check if notes exist in the audioFiles structure with audio property
 		const octaveNaturals = baseNotes.filter(note => {
-			const key = `${selectedInstrument}_${note}${octave}`;
-			return audioFiles[key];
+			return audioFiles[selectedInstrument] && 
+			       audioFiles[selectedInstrument][octave] && 
+			       audioFiles[selectedInstrument][octave][note + octave] && 
+			       audioFiles[selectedInstrument][octave][note + octave].audio;
 		}).length;
 
 		const octaveSharps = baseSharpNotes.filter(note => {
-			const key = `${selectedInstrument}_${note}${octave}`;
-			return audioFiles[key];
+			return audioFiles[selectedInstrument] && 
+			       audioFiles[selectedInstrument][octave] && 
+			       audioFiles[selectedInstrument][octave][note + octave] && 
+			       audioFiles[selectedInstrument][octave][note + octave].audio;
 		}).length;
 
 		const isComplete = octaveNaturals === 7 && octaveSharps === 5;
@@ -234,7 +204,7 @@ function getSelectedOctaves() {
 	return Array.from(document.querySelectorAll('.octave-checkbox:checked')).map(cb => cb.value);
 }
 
-// CORRECTED: Build active notes for your file format
+// CORRECTED: Build active notes for the new audioFiles structure
 function buildActiveNotes(instrument, mode) {
 	const selectedOctaves = getSelectedOctaves();
 	const activeNotes = [];
@@ -243,9 +213,13 @@ function buildActiveNotes(instrument, mode) {
 
 	notesToUse.forEach(note => {
 		selectedOctaves.forEach(octave => {
-			// CORRECTED: Key format piano_C3
-			const key = `${instrument}_${note}${octave}`;
-			if (audioFiles[key]) {
+			// Check if the note exists in the audioFiles structure with audio property
+			if (audioFiles[instrument] && 
+			    audioFiles[instrument][octave] && 
+			    audioFiles[instrument][octave][note + octave] && 
+			    audioFiles[instrument][octave][note + octave].audio) {
+				// Create a key in the format instrument_noteOctave (e.g., piano_C3)
+				const key = `${instrument}_${note}${octave}`;
 				activeNotes.push(key);
 			}
 		});
@@ -360,6 +334,23 @@ function extractBaseNote(instrumentNoteOctave) {
 	// Extract just the note+octave part (e.g., "piano_C3" -> "C3")
 	const parts = instrumentNoteOctave.split('_');
 	return parts[1]; // Returns "C3", "D#4", etc.
+}
+
+// Helper function to get audio object from a key in the format "instrument_noteOctave"
+function getAudioFromKey(key) {
+	const [instrument, noteOctave] = key.split('_');
+	const octave = noteOctave.slice(-1);
+	const note = noteOctave.slice(0, -1);
+
+	if (audioFiles[instrument] && 
+	    audioFiles[instrument][octave] && 
+	    audioFiles[instrument][octave][noteOctave] && 
+	    audioFiles[instrument][octave][noteOctave].audio) {
+		return audioFiles[instrument][octave][noteOctave].audio;
+	}
+
+	console.warn(`Audio not found for key: ${key}`);
+	return null;
 }
 
 function startMode(mode) {
@@ -558,8 +549,13 @@ function nextTrial() {
 
 	clearFeedback();
 
-	audioFiles[targetNote].currentTime = 0;
-	audioFiles[targetNote].play();
+	const audio = getAudioFromKey(targetNote);
+	if (audio) {
+		audio.currentTime = 0;
+		audio.play();
+	} else {
+		console.error(`Failed to play audio for target note: ${targetNote}`);
+	}
 
 	setTimeout(() => {
 		startNoteSequence();
@@ -781,8 +777,13 @@ function playNextNote() {
 
 	console.log(`Playing note ${positionNumber}/16: ${getDisplayName(noteToPlay)} ${isTargetNote ? '(TARGET!)' : ''}`);
 
-	audioFiles[noteToPlay].currentTime = 0;
-	audioFiles[noteToPlay].play();
+	const audio = getAudioFromKey(noteToPlay);
+	if (audio) {
+		audio.currentTime = 0;
+		audio.play();
+	} else {
+		console.error(`Failed to play audio for note: ${noteToPlay}`);
+	}
 
 	const noteStartTime = Date.now();
 
