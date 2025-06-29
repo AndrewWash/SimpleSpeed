@@ -637,6 +637,7 @@ function startNoteSequence() {
 	console.log(`Full sequence: ${noteSequence.map(getDisplayName).join(', ')}`);
 
 	validateSequenceConstraints(noteSequence, targetNote);
+
 	playNextNote();
 }
 
@@ -821,12 +822,17 @@ function playNextNote() {
 
 	document.addEventListener('keydown', responseHandler);
 
+	setTimeout(() => {
+		audio.pause();
+	}, 1500);
+
 	noteTimeout = setTimeout(() => {
 		document.removeEventListener('keydown', responseHandler);
 		currentNoteIndex++;
 		const nextDelay = responded ? 500 : 0;
+
 		setTimeout(playNextNote, nextDelay);
-	}, 1750);
+	}, 2000);
 }
 
 function endSequence() {
