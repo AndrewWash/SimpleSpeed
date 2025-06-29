@@ -340,8 +340,7 @@ export function playNextNote(trialOrder, getSelectedOctaves, activeNotes) {
         return;
     }
 
-    // Clear any previous feedback when starting to play a new note
-    clearFeedback();
+    // We no longer need to clear feedback here as it's handled by the timeout in showFeedback
 
     const noteToPlay = noteSequence[currentNoteIndex];
     const positionNumber = currentNoteIndex + 1;
@@ -516,7 +515,12 @@ export function showFeedback(correct, reactionTime) {
     }
 
     feedback.classList.add('show');
-    // Removed timeout to keep feedback visible until next note starts
+
+    // Hide feedback after 1500ms (end of note) but ensure minimum display time of 500ms
+    const timeToHide = Math.max(1500 - reactionTime, 500);
+    setTimeout(() => {
+        clearFeedback();
+    }, timeToHide);
 }
 
 // Clear feedback
