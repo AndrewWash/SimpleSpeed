@@ -51,6 +51,7 @@ const randomizeToggle = document.getElementById('randomizeToggle');
 const toggleDescription = document.getElementById('toggleDescription');
 const responseButton = document.getElementById('responseButton');
 const inputMethods = document.getElementById('inputMethods');
+const cancelTrialBtn = document.getElementById('cancelTrial');
 
 // Auto-load files on page load
 window.addEventListener('load', initializeAudio);
@@ -502,6 +503,9 @@ function switchToModeSelection() {
 	stopAllAudio();
 	isSequencePlaying = false;
 	clearTimeout(noteTimeout);
+
+	// Hide cancel button
+	cancelTrialBtn.style.display = 'none';
 }
 
 // Function to stop all audio playback
@@ -523,6 +527,56 @@ function stopAllAudio() {
 
 // Back to modes button
 document.getElementById('backToModes').addEventListener('click', switchToModeSelection);
+
+// Cancel trial button
+cancelTrialBtn.addEventListener('click', cancelTrial);
+
+function cancelTrial() {
+	// Stop all audio playback
+	stopAllAudio();
+
+	// Also stop the current audio if it exists (for the first note)
+	if (window.currentAudio) {
+		window.currentAudio.pause();
+		window.currentAudio.currentTime = 0;
+		window.currentAudio = null;
+	}
+
+	// Reset sequence state
+	isSequencePlaying = false;
+	clearTimeout(noteTimeout);
+
+	// Hide cancel button
+	cancelTrialBtn.style.display = 'none';
+
+	// Hide response button and input methods
+	responseButton.classList.remove('show');
+	inputMethods.classList.remove('show');
+
+	// Update UI
+	document.getElementById('targetNote').textContent = 'Trial Cancelled';
+
+	// Wait a moment before resetting for next trial
+	setTimeout(() => {
+		// If we're still in the game screen, prepare for next trial
+		if (gameScreen.classList.contains('active')) {
+			document.getElementById('targetNote').textContent = 'Press Start to Begin';
+			document.getElementById('startBtn').style.display = 'block';
+			randomizeToggle.style.pointerEvents = 'auto';
+			randomizeToggle.style.opacity = '1';
+
+			// Reset trial state
+			currentTrial = 0;
+			correctHits = 0;
+			totalHits = 0;
+			reactionTimes = [];
+			updateStats();
+
+			// Update phase indicator
+			document.getElementById('phaseIndicator').textContent = `Ready to start - ${totalTrials} trials ahead`;
+		}
+	}, 1000);
+}
 
 // Training functionality
 document.getElementById('startBtn').addEventListener('click', startTraining);
@@ -555,6 +609,9 @@ function nextTrial() {
 	currentTrial++;
 	targetNote = trialOrder[currentTrial - 1];
 
+	// Set isSequencePlaying to true at the beginning of the trial
+	isSequencePlaying = true;
+
 	updateStats();
 	updatePhaseIndicator();
 
@@ -572,24 +629,35 @@ function nextTrial() {
 
 	clearFeedback();
 
+	// Show cancel button as soon as the trial starts
+	cancelTrialBtn.style.display = 'block';
+
 	const audio = getAudioFromKey(targetNote);
 	if (audio) {
 		console.log('playing note')
 		audio.currentTime = 0;
 		audio.play();
+
+		// Store the audio in a variable that can be accessed by cancelTrial
+		window.currentAudio = audio;
+
 		setTimeout(() => {
-			console.log('pausing note')
-			audio.pause();
-			audio.currentTime = 0;
+			if (isSequencePlaying) { // Only pause if not canceled
+				console.log('pausing note')
+				audio.pause();
+				audio.currentTime = 0;
+				window.currentAudio = null;
+			}
 		}, 1500)
 	} else {
 		console.error(`Failed to play audio for target note: ${targetNote}`);
 	}
 
 	setTimeout(() => {
-		// audio.pause();
-		// audio.currentTime = 0;
-		startNoteSequence();
+		// Only proceed if not canceled
+		if (isSequencePlaying) {
+			startNoteSequence();
+		}
 	}, 2000);
 }
 
@@ -627,6 +695,9 @@ function startNoteSequence() {
 	document.getElementById('targetNote').textContent = '♪ Listening...';
 	isSequencePlaying = true;
 	currentNoteIndex = 0;
+
+	// Show cancel button when sequence starts
+	cancelTrialBtn.style.display = 'block';
 
 	noteSequence = [];
 	targetPositions = [];
@@ -861,6 +932,9 @@ function endSequence() {
 	isSequencePlaying = false;
 	clearTimeout(noteTimeout);
 
+	// Hide cancel button when sequence ends
+	cancelTrialBtn.style.display = 'none';
+
 	console.log(`Trial ${currentTrial} complete. Moving to next trial in 1500ms...`);
 
 	setTimeout(() => {
@@ -902,6 +976,13 @@ function endTraining() {
 	stopAllAudio();
 	isSequencePlaying = false;
 	clearTimeout(noteTimeout);
+
+	// Hide cancel button
+	cancelTrialBtn.style.display = 'none';
+
+	// Hide response button and input methods
+	responseButton.classList.remove('show');
+	inputMethods.classList.remove('show');
 
 	// Update UI to show training is complete
 	document.getElementById('targetNote').textContent = 'Training Complete!';
