@@ -497,6 +497,28 @@ function switchToGameScreen() {
 function switchToModeSelection() {
 	modeSelectionScreen.classList.remove('hidden');
 	gameScreen.classList.remove('active');
+
+	// Stop all audio playback when exiting trials view
+	stopAllAudio();
+	isSequencePlaying = false;
+	clearTimeout(noteTimeout);
+}
+
+// Function to stop all audio playback
+function stopAllAudio() {
+	// Iterate through all instruments, octaves, and notes to pause any playing audio
+	for (const instrument in audioFiles) {
+		for (const octave in audioFiles[instrument]) {
+			for (const note in audioFiles[instrument][octave]) {
+				const audioObj = audioFiles[instrument][octave][note].audio;
+				if (audioObj) {
+					audioObj.pause();
+					audioObj.currentTime = 0;
+				}
+			}
+		}
+	}
+	console.log('All audio playback stopped');
 }
 
 // Back to modes button
@@ -873,4 +895,21 @@ function clearFeedback() {
 	const feedback = document.getElementById('feedback');
 	feedback.className = 'feedback empty';
 	feedback.textContent = 'Feedback will appear here';
+}
+
+function endTraining() {
+	// Stop all audio playback
+	stopAllAudio();
+	isSequencePlaying = false;
+	clearTimeout(noteTimeout);
+
+	// Update UI to show training is complete
+	document.getElementById('targetNote').textContent = 'Training Complete!';
+	document.getElementById('phaseIndicator').textContent = `Training complete! ${correctHits} correct hits out of ${totalHits} total responses.`;
+
+	// Re-enable start button and randomize toggle
+	document.getElementById('startBtn').style.display = 'block';
+	document.getElementById('startBtn').textContent = 'Start Again';
+	randomizeToggle.style.pointerEvents = 'auto';
+	randomizeToggle.style.opacity = '1';
 }
