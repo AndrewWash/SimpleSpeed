@@ -115,11 +115,27 @@ function switchToModeSelection() {
     TrialExecution.stopAllAudio();
 
     // Reset state
-    const noteTimeout = TrialExecution.getState().noteTimeout;
+    const { noteTimeout } = TrialExecution.getState();
     clearTimeout(noteTimeout);
+
+    // Reset sequence playing state
+    TrialExecution.resetSequenceState();
+
+    // Reset target note display
+    document.getElementById('targetNote').textContent = 'Press Start to Begin';
+
+    // Reset phase indicator
+    document.getElementById('phaseIndicator').textContent = `Ready to start - ${TrialExecution.getState().totalTrials} trials ahead`;
 
     // Hide cancel button
     cancelTrialBtn.style.display = 'none';
+
+    // Hide response button and input methods
+    responseButton.classList.remove('show');
+    inputMethods.classList.remove('show');
+
+    // Make sure start button is visible and centered
+    document.getElementById('startBtn').style.display = 'inline-block';
 }
 
 // Back to modes button
