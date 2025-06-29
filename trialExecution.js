@@ -516,11 +516,22 @@ export function showFeedback(correct, reactionTime) {
 
     feedback.classList.add('show');
 
-    // Hide feedback after 1500ms (end of note) but ensure minimum display time of 500ms
-    const timeToHide = Math.max(1500 - reactionTime, 500);
+    // Calculate time until the end of the note (1500ms from start)
+    const timeUntilNoteEnd = Math.max(1500 - reactionTime, 0);
+
+    // Start fade-out at the end of the note
     setTimeout(() => {
-        clearFeedback();
-    }, timeToHide);
+        // Make sure the show class is still present when adding fade-out
+        if (!feedback.classList.contains('show')) {
+            feedback.classList.add('show');
+        }
+        feedback.classList.add('fade-out');
+
+        // Hide feedback after fade-out completes (1000ms)
+        setTimeout(() => {
+            hideFeedback();
+        }, 1000);
+    }, timeUntilNoteEnd);
 }
 
 // Clear feedback
@@ -528,6 +539,18 @@ export function clearFeedback() {
     const feedback = document.getElementById('feedback');
     feedback.className = 'feedback empty';
     feedback.textContent = '';
+}
+
+// Hide feedback (used after fade-out completes)
+function hideFeedback() {
+    const feedback = document.getElementById('feedback');
+    // First remove the show class to ensure the element is hidden
+    feedback.classList.remove('show');
+    // Then reset the element after a brief delay
+    setTimeout(() => {
+        feedback.className = 'feedback empty';
+        feedback.textContent = '';
+    }, 50);
 }
 
 // Stop all audio playback
