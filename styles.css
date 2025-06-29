@@ -321,6 +321,23 @@ h1 {
     background-color: #5a6268;
 }
 
+.cancel-trial {
+    position: absolute;
+    top: 20px;
+    left: 170px;
+    padding: 10px 15px;
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.cancel-trial:hover {
+    background-color: #c82333;
+}
+
 .phase-indicator {
     text-align: center;
     margin: 20px 0;
