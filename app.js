@@ -64,6 +64,9 @@ async function loadAudioFiles() {
 	});
 
 	try {
+		// Create an array to hold all loading promises
+		const loadingPromises = [];
+
 		// Build file paths dynamically and load files
 		instruments.forEach(instrument => {
 			allBaseNotes.forEach(note => {
@@ -77,35 +80,45 @@ async function loadAudioFiles() {
 
 					filePaths[instrument][note][oct] = path;
 
-					// Load the file
-					const audio = new Audio();
-					audio.src = path;
+					// Create a promise for each audio file
+					const loadPromise = new Promise((resolve, reject) => {
+						const audio = new Audio();
+						audio.src = path;
 
-					audio.addEventListener('canplaythrough', () => {
-						audioFiles[key] = audio;
+						audio.addEventListener('canplaythrough', () => {
+							audioFiles[key] = audio;
 
-						// Track instrument status
-						if (baseNotes.includes(note)) {
-							instrumentStatus[instrument].naturals++;
-						} else {
-							instrumentStatus[instrument].sharps++;
-						}
-						instrumentStatus[instrument].total++;
+							// Track instrument status
+							if (baseNotes.includes(note)) {
+								instrumentStatus[instrument].naturals++;
+							} else {
+								instrumentStatus[instrument].sharps++;
+							}
+							instrumentStatus[instrument].total++;
 
-						console.log(`✓ Loaded: ${key} (${path})`);
+							console.log(`✓ Loaded: ${key} (${path})`);
+							resolve();
+						});
+
+						audio.addEventListener('error', () => {
+							console.warn(`✗ Missing: ${key} (${path})`);
+							// Resolve anyway to not block the loading process
+							resolve();
+						});
+
+						audio.load();
 					});
 
-					audio.addEventListener('error', () => {
-						console.warn(`✗ Missing: ${key} (${path})`);
-					});
-
-					audio.load();
+					loadingPromises.push(loadPromise);
 				});
 			});
 		});
 
-		// Wait for files to load, then update status
-		setTimeout(updateLoadingStatus, 2000);
+		// Wait for all files to load, then update status
+		Promise.all(loadingPromises).then(() => {
+			console.log('All audio files finished loading');
+			updateLoadingStatus();
+		});
 
 	} catch (error) {
 		console.error('Error loading audio files:', error);
