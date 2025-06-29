@@ -1,5 +1,6 @@
-// Import audioFiles and loadAudioFiles from audioLoader.js
-import { audioFiles, loadAudioFiles } from './audioLoader.js';
+// Import audioFiles from audioFileConstants.js and loadAudioFiles from audioLoader.js
+import { audioFiles } from './audioFileConstants.js';
+import { loadAudioFiles } from './audioLoader.js';
 
 // Note arrays for different modes
 const allNotes = ['C', 'CSharp', 'D', 'DSharp', 'E', 'F', 'FSharp', 'G', 'GSharp', 'A', 'ASharp', 'B'];
