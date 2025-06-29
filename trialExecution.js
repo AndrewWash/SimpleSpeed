@@ -1,0 +1,609 @@
+// Trial Execution Module
+// Handles running trials, playing notes, handling user responses, and providing feedback
+
+import { audioFiles } from './audioFileConstants.js';
+
+// State variables
+let currentTrial = 0;
+let totalTrials = 14;
+let correctHits = 0;
+let totalHits = 0;
+let targetNote = '';
+let reactionTimes = [];
+let isSequencePlaying = false;
+let currentNoteIndex = 0;
+let noteSequence = [];
+let targetPositions = [];
+let noteTimeout;
+let currentMode = 'naturals';
+
+// Note display mapping
+const noteDisplayNames = {
+    'C': 'C', 'CSharp': 'C#', 'D': 'D', 'DSharp': 'D#', 'E': 'E', 'F': 'F',
+    'FSharp': 'F#', 'G': 'G', 'GSharp': 'G#', 'A': 'A', 'ASharp': 'A#', 'B': 'B'
+};
+
+// Initialize state with values from trial selection
+export function initializeState(mode, trials) {
+    currentMode = mode;
+    totalTrials = trials;
+    currentTrial = 0;
+    correctHits = 0;
+    totalHits = 0;
+    reactionTimes = [];
+    isSequencePlaying = false;
+    currentNoteIndex = 0;
+    noteSequence = [];
+    targetPositions = [];
+}
+
+// Start training
+export function startTraining(trialOrder, getSelectedOctaves, activeNotes) {
+    currentTrial = 0;
+    correctHits = 0;
+    totalHits = 0;
+    reactionTimes = [];
+
+    // Update UI
+    const randomizeToggle = document.getElementById('randomizeToggle');
+    randomizeToggle.style.pointerEvents = 'none';
+    randomizeToggle.style.opacity = '0.5';
+    document.getElementById('startBtn').style.display = 'none';
+
+    const inputMethods = document.getElementById('inputMethods');
+    const responseButton = document.getElementById('responseButton');
+    inputMethods.classList.add('show');
+    responseButton.classList.add('show');
+
+    clearFeedback();
+    nextTrial(trialOrder, getSelectedOctaves, activeNotes);
+}
+
+// Next trial
+export function nextTrial(trialOrder, getSelectedOctaves, activeNotes) {
+    if (currentTrial >= totalTrials) {
+        endTraining();
+        return;
+    }
+
+    currentTrial++;
+    targetNote = trialOrder[currentTrial - 1];
+
+    // Set isSequencePlaying to true at the beginning of the trial
+    isSequencePlaying = true;
+
+    updateStats();
+    updatePhaseIndicator();
+
+    // Display note name (with octave if relevant)
+    const [instrument, noteOctave] = targetNote.split('_');
+    const octave = noteOctave.slice(-1);
+    const note = noteOctave.slice(0, -1);
+    const displayNote = noteDisplayNames[note];
+
+    if (currentMode === 'multi-octave' || getSelectedOctaves().length > 1 || currentMode === 'combined') {
+        document.getElementById('targetNote').textContent = `${displayNote}${octave}`;
+    } else {
+        document.getElementById('targetNote').textContent = displayNote;
+    }
+
+    clearFeedback();
+
+    // Show cancel button as soon as the trial starts
+    const cancelTrialBtn = document.getElementById('cancelTrial');
+    cancelTrialBtn.style.display = 'block';
+
+    const audio = getAudioFromKey(targetNote);
+    if (audio) {
+        console.log('playing note');
+        audio.currentTime = 0;
+        audio.play();
+
+        // Store the audio in a variable that can be accessed by cancelTrial
+        window.currentAudio = audio;
+
+        setTimeout(() => {
+            if (isSequencePlaying) { // Only pause if not canceled
+                console.log('pausing note');
+                audio.pause();
+                audio.currentTime = 0;
+                window.currentAudio = null;
+            }
+        }, 1500);
+    } else {
+        console.error(`Failed to play audio for target note: ${targetNote}`);
+    }
+
+    setTimeout(() => {
+        // Only proceed if not canceled
+        if (isSequencePlaying) {
+            startNoteSequence(trialOrder, getSelectedOctaves, activeNotes);
+        }
+    }, 2000);
+}
+
+// Update stats
+export function updateStats() {
+    document.getElementById('trialCount').textContent = currentTrial;
+    document.getElementById('correctCount').textContent = correctHits;
+
+    const accuracy = totalHits > 0 ? Math.round((correctHits / totalHits) * 100) : 0;
+    document.getElementById('accuracy').textContent = accuracy + '%';
+
+    const avgRT = reactionTimes.length > 0 ?
+        Math.round(reactionTimes.reduce((a, b) => a + b, 0) / reactionTimes.length) : 0;
+    document.getElementById('avgReactionTime').textContent = avgRT + 'ms';
+}
+
+// Update phase indicator
+export function updatePhaseIndicator() {
+    const orderType = document.getElementById('randomizeToggle').classList.contains('active') ? 'Randomized' : 'Fixed';
+    const [instrument, note] = targetNote.split('_');
+    const displayNote = noteDisplayNames[note];
+
+    let modeText = '';
+    if (currentMode === 'naturals') {
+        modeText = `Natural (${instrument})`;
+    } else if (currentMode === 'chromatic') {
+        modeText = `Chromatic (${instrument})`;
+    } else if (currentMode === 'combined') {
+        modeText = `Combined (${instrument})`;
+    }
+
+    document.getElementById('phaseIndicator').textContent =
+        `Trial ${currentTrial} of ${totalTrials} - Target: ${displayNote} (${modeText} ${orderType})`;
+}
+
+// Start note sequence
+export function startNoteSequence(trialOrder, getSelectedOctaves, activeNotes) {
+    document.getElementById('targetNote').textContent = '♪ Listening...';
+    isSequencePlaying = true;
+    currentNoteIndex = 0;
+
+    // Show cancel button when sequence starts
+    const cancelTrialBtn = document.getElementById('cancelTrial');
+    cancelTrialBtn.style.display = 'block';
+
+    noteSequence = [];
+    targetPositions = [];
+
+    console.log(`\n=== TRIAL ${currentTrial} - TARGET: ${getDisplayName(targetNote)} ===`);
+    if (currentMode === 'combined') {
+        console.log(`Combined mode: Any instrument playing ${extractBaseNote(targetNote)} counts as target`);
+    }
+
+    noteSequence = generateConstrainedSequence(targetNote, activeNotes);
+
+    targetPositions = [];
+    noteSequence.forEach((note, index) => {
+        const isTarget = currentMode === 'combined' ?
+            extractBaseNote(note) === extractBaseNote(targetNote) :
+            note === targetNote;
+        if (isTarget) {
+            targetPositions.push(index + 1);
+        }
+    });
+
+    const targetCount = noteSequence.filter(note =>
+        currentMode === 'combined' ?
+            extractBaseNote(note) === extractBaseNote(targetNote) :
+            note === targetNote
+    ).length;
+
+    console.log(`Target note appears ${targetCount} times`);
+    console.log(`Target positions: ${targetPositions.join(', ')}`);
+    console.log(`Full sequence: ${noteSequence.map(getDisplayName).join(', ')}`);
+
+    validateSequenceConstraints(noteSequence, targetNote);
+
+    playNextNote(trialOrder, getSelectedOctaves, activeNotes);
+}
+
+// Generate constrained sequence
+export function generateConstrainedSequence(target, availableNotes) {
+    const targetBase = currentMode === 'combined' ? extractBaseNote(target) : target;
+
+    const isTargetNote = (note) => {
+        return currentMode === 'combined' ?
+            extractBaseNote(note) === targetBase :
+            note === target;
+    };
+
+    const nonTargetNotes = availableNotes.filter(note => !isTargetNote(note));
+    let attempts = 0;
+    const maxAttempts = 100;
+
+    while (attempts < maxAttempts) {
+        attempts++;
+        let sequence = [];
+
+        const firstNote = nonTargetNotes[Math.floor(Math.random() * nonTargetNotes.length)];
+        sequence.push(firstNote);
+
+        let remainingNotes = [];
+
+        const possibleTargets = availableNotes.filter(note => isTargetNote(note));
+        for (let i = 0; i < 4; i++) {
+            const randomTarget = possibleTargets[Math.floor(Math.random() * possibleTargets.length)];
+            remainingNotes.push(randomTarget);
+        }
+
+        for (let i = 0; i < 11; i++) {
+            const randomNote = nonTargetNotes[Math.floor(Math.random() * nonTargetNotes.length)];
+            remainingNotes.push(randomNote);
+        }
+
+        let placementSuccess = true;
+
+        for (let pos = 1; pos < 16; pos++) {
+            let availableForPosition = [...remainingNotes];
+
+            if (isTargetNote(sequence[pos - 1])) {
+                availableForPosition = availableForPosition.filter(note => !isTargetNote(note));
+            }
+
+            if (availableForPosition.length === 0) {
+                placementSuccess = false;
+                break;
+            }
+
+            const randomIndex = Math.floor(Math.random() * availableForPosition.length);
+            const selectedNote = availableForPosition[randomIndex];
+
+            sequence.push(selectedNote);
+            const removeIndex = remainingNotes.indexOf(selectedNote);
+            remainingNotes.splice(removeIndex, 1);
+        }
+
+        const finalTargetCount = sequence.filter(note => isTargetNote(note)).length;
+        if (placementSuccess && finalTargetCount === 4) {
+            console.log(`Sequence generated successfully in ${attempts} attempts`);
+            return sequence;
+        }
+    }
+
+    console.warn('Constraint generation failed, using fallback method');
+    return generateFallbackSequence(target, availableNotes);
+}
+
+// Generate fallback sequence
+export function generateFallbackSequence(target, availableNotes) {
+    const targetBase = currentMode === 'combined' ? extractBaseNote(target) : target;
+    const isTargetNote = (note) => {
+        return currentMode === 'combined' ?
+            extractBaseNote(note) === targetBase :
+            note === target;
+    };
+
+    const nonTargetNotes = availableNotes.filter(note => !isTargetNote(note));
+    const possibleTargets = availableNotes.filter(note => isTargetNote(note));
+
+    let sequence = [];
+
+    sequence.push(nonTargetNotes[Math.floor(Math.random() * nonTargetNotes.length)]);
+
+    let remainingNotes = [];
+    for (let i = 0; i < 4; i++) {
+        const randomTarget = possibleTargets[Math.floor(Math.random() * possibleTargets.length)];
+        remainingNotes.push(randomTarget);
+    }
+    for (let i = 0; i < 11; i++) {
+        remainingNotes.push(nonTargetNotes[Math.floor(Math.random() * nonTargetNotes.length)]);
+    }
+
+    for (let i = remainingNotes.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [remainingNotes[i], remainingNotes[j]] = [remainingNotes[j], remainingNotes[i]];
+    }
+
+    sequence.push(...remainingNotes);
+    return sequence;
+}
+
+// Validate sequence constraints
+export function validateSequenceConstraints(sequence, target) {
+    const targetBase = currentMode === 'combined' ? extractBaseNote(target) : target;
+    const isTargetNote = (note) => {
+        return currentMode === 'combined' ?
+            extractBaseNote(note) === targetBase :
+            note === target;
+    };
+
+    let violations = [];
+
+    if (isTargetNote(sequence[0])) {
+        violations.push('First note is target note');
+    }
+
+    for (let i = 0; i < sequence.length - 1; i++) {
+        if (isTargetNote(sequence[i]) && isTargetNote(sequence[i + 1])) {
+            violations.push(`Consecutive targets at positions ${i + 1} and ${i + 2}`);
+        }
+    }
+
+    const targetCount = sequence.filter(note => isTargetNote(note)).length;
+    if (targetCount !== 4) {
+        violations.push(`Wrong target count: ${targetCount} (should be 4)`);
+    }
+
+    if (violations.length > 0) {
+        console.warn('Sequence constraint violations:', violations);
+    } else {
+        console.log('✓ All sequence constraints satisfied');
+    }
+}
+
+// Play next note
+export function playNextNote(trialOrder, getSelectedOctaves, activeNotes) {
+    if (currentNoteIndex >= 16 || !isSequencePlaying) {
+        endSequence(trialOrder, getSelectedOctaves, activeNotes);
+        return;
+    }
+
+    const noteToPlay = noteSequence[currentNoteIndex];
+    const positionNumber = currentNoteIndex + 1;
+
+    const isTargetNote = currentMode === 'combined' ?
+        extractBaseNote(noteToPlay) === extractBaseNote(targetNote) :
+        noteToPlay === targetNote;
+
+    console.log(`Playing note ${positionNumber}/16: ${getDisplayName(noteToPlay)} ${isTargetNote ? '(TARGET!)' : ''}`);
+
+    const audio = getAudioFromKey(noteToPlay);
+    if (audio) {
+        audio.currentTime = 0;
+        audio.play();
+    } else {
+        console.error(`Failed to play audio for note: ${noteToPlay}`);
+    }
+
+    const noteStartTime = Date.now();
+
+    let responded = false;
+    const responseHandler = (e) => {
+        // Accept both Space and Backspace keys
+        if ((e.code === 'Space' || e.code === 'Backspace') && !responded) {
+            // Prevent default browser behavior (scrolling for Space, navigation for Backspace)
+            e.preventDefault();
+
+            responded = true;
+            const reactionTime = Date.now() - noteStartTime;
+
+            console.log(`Response detected! RT: ${reactionTime}ms, Target: ${isTargetNote}`);
+
+            if (reactionTime <= 1750) {
+                totalHits++;
+                if (isTargetNote) {
+                    correctHits++;
+                    reactionTimes.push(reactionTime);
+                    showFeedback(true, reactionTime);
+                } else {
+                    showFeedback(false, reactionTime);
+                }
+            }
+
+            document.removeEventListener('keydown', responseHandler);
+        }
+    };
+
+    document.addEventListener('keydown', responseHandler);
+
+    setTimeout(() => {
+        audio.pause();
+    }, 1500);
+
+    noteTimeout = setTimeout(() => {
+        document.removeEventListener('keydown', responseHandler);
+        currentNoteIndex++;
+        const nextDelay = responded ? 500 : 0;
+
+        setTimeout(playNextNote, nextDelay);
+    }, 2000);
+}
+
+// End sequence
+export function endSequence(trialOrder, getSelectedOctaves, activeNotes) {
+    isSequencePlaying = false;
+    clearTimeout(noteTimeout);
+
+    // Hide cancel button when sequence ends
+    const cancelTrialBtn = document.getElementById('cancelTrial');
+    cancelTrialBtn.style.display = 'none';
+
+    console.log(`Trial ${currentTrial} complete. Moving to next trial in 1500ms...`);
+
+    setTimeout(() => {
+        nextTrial(trialOrder, getSelectedOctaves, activeNotes);
+    }, 1500);
+}
+
+// End training
+export function endTraining() {
+    // Stop all audio playback
+    stopAllAudio();
+    isSequencePlaying = false;
+    clearTimeout(noteTimeout);
+
+    // Hide cancel button
+    const cancelTrialBtn = document.getElementById('cancelTrial');
+    cancelTrialBtn.style.display = 'none';
+
+    // Hide response button and input methods
+    const responseButton = document.getElementById('responseButton');
+    const inputMethods = document.getElementById('inputMethods');
+    responseButton.classList.remove('show');
+    inputMethods.classList.remove('show');
+
+    // Update UI to show training is complete
+    document.getElementById('targetNote').textContent = 'Training Complete!';
+    document.getElementById('phaseIndicator').textContent = `Training complete! ${correctHits} correct hits out of ${totalHits} total responses.`;
+
+    // Re-enable start button and randomize toggle
+    document.getElementById('startBtn').style.display = 'block';
+    document.getElementById('startBtn').textContent = 'Start Again';
+    const randomizeToggle = document.getElementById('randomizeToggle');
+    randomizeToggle.style.pointerEvents = 'auto';
+    randomizeToggle.style.opacity = '1';
+}
+
+// Cancel trial
+export function cancelTrial(trialOrder, getSelectedOctaves, activeNotes) {
+    // Stop all audio playback
+    stopAllAudio();
+
+    // Also stop the current audio if it exists (for the first note)
+    if (window.currentAudio) {
+        window.currentAudio.pause();
+        window.currentAudio.currentTime = 0;
+        window.currentAudio = null;
+    }
+
+    // Reset sequence state
+    isSequencePlaying = false;
+    clearTimeout(noteTimeout);
+
+    // Hide cancel button
+    const cancelTrialBtn = document.getElementById('cancelTrial');
+    cancelTrialBtn.style.display = 'none';
+
+    // Hide response button and input methods
+    const responseButton = document.getElementById('responseButton');
+    const inputMethods = document.getElementById('inputMethods');
+    responseButton.classList.remove('show');
+    inputMethods.classList.remove('show');
+
+    // Update UI
+    document.getElementById('targetNote').textContent = 'Trial Cancelled';
+
+    // Wait a moment before resetting for next trial
+    setTimeout(() => {
+        // If we're still in the game screen, prepare for next trial
+        const gameScreen = document.getElementById('gameScreen');
+        if (gameScreen.classList.contains('active')) {
+            document.getElementById('targetNote').textContent = 'Press Start to Begin';
+            document.getElementById('startBtn').style.display = 'block';
+            const randomizeToggle = document.getElementById('randomizeToggle');
+            randomizeToggle.style.pointerEvents = 'auto';
+            randomizeToggle.style.opacity = '1';
+
+            // Reset trial state
+            currentTrial = 0;
+            correctHits = 0;
+            totalHits = 0;
+            reactionTimes = [];
+            updateStats();
+
+            // Update phase indicator
+            document.getElementById('phaseIndicator').textContent = `Ready to start - ${totalTrials} trials ahead`;
+        }
+    }, 1000);
+}
+
+// Show feedback
+export function showFeedback(correct, reactionTime) {
+    const feedback = document.getElementById('feedback');
+    feedback.className = 'feedback';
+
+    if (correct) {
+        feedback.classList.add('correct');
+        feedback.textContent = `✓ Correct! RT: ${reactionTime}ms`;
+    } else {
+        feedback.classList.add('incorrect');
+        feedback.textContent = `✗ False alarm! RT: ${reactionTime}ms`;
+    }
+
+    feedback.classList.add('show');
+
+    setTimeout(() => {
+        clearFeedback();
+    }, 500);
+}
+
+// Clear feedback
+export function clearFeedback() {
+    const feedback = document.getElementById('feedback');
+    feedback.className = 'feedback empty';
+    feedback.textContent = 'Feedback will appear here';
+}
+
+// Stop all audio playback
+export function stopAllAudio() {
+    // Iterate through all instruments, octaves, and notes to pause any playing audio
+    for (const instrument in audioFiles) {
+        for (const octave in audioFiles[instrument]) {
+            for (const note in audioFiles[instrument][octave]) {
+                const audioObj = audioFiles[instrument][octave][note].audio;
+                if (audioObj) {
+                    audioObj.pause();
+                    audioObj.currentTime = 0;
+                }
+            }
+        }
+    }
+    console.log('All audio playback stopped');
+}
+
+// Handle response
+export function handleResponse() {
+    if (!isSequencePlaying) return;
+    const event = new KeyboardEvent('keydown', { code: 'Space' });
+    document.dispatchEvent(event);
+}
+
+// Helper function to get audio object from a key in the format "instrument_noteOctave"
+export function getAudioFromKey(key) {
+    const [instrument, noteOctave] = key.split('_');
+    const octave = noteOctave.slice(-1);
+    const note = noteOctave.slice(0, -1);
+
+    if (audioFiles[instrument] && 
+        audioFiles[instrument][octave] && 
+        audioFiles[instrument][octave][noteOctave] && 
+        audioFiles[instrument][octave][noteOctave].audio) {
+        return audioFiles[instrument][octave][noteOctave].audio;
+    }
+
+    console.warn(`Audio not found for key: ${key}`);
+    return null;
+}
+
+// Extract base note function
+export function extractBaseNote(instrumentNoteOctave) {
+    // Extract just the note+octave part (e.g., "piano_C3" -> "C3")
+    const parts = instrumentNoteOctave.split('_');
+    return parts[1]; // Returns "C3", "D#4", etc.
+}
+
+// Display name function
+export function getDisplayName(key) {
+    const [instrument, noteOctave] = key.split('_');
+    const octave = noteOctave.slice(-1);
+    const note = noteOctave.slice(0, -1);
+    const noteMap = {
+        'CSharp': 'C#', 'DSharp': 'D#', 'FSharp': 'F#', 'GSharp': 'G#', 'ASharp': 'A#'
+    };
+
+    if (currentMode === 'combined') {
+        return `${noteMap[note] || note}${octave} (${instrument})`;
+    } else if (currentMode === 'multi-octave' || document.querySelectorAll('.octave-checkbox:checked').length > 1) {
+        return `${noteMap[note] || note}${octave}`;
+    } else {
+        return noteMap[note] || note;
+    }
+}
+
+// Get current state
+export function getState() {
+    return {
+        currentTrial,
+        totalTrials,
+        correctHits,
+        totalHits,
+        targetNote,
+        reactionTimes,
+        isSequencePlaying,
+        currentNoteIndex,
+        noteSequence,
+        targetPositions
+    };
+}
