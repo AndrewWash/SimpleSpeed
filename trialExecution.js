@@ -340,6 +340,9 @@ export function playNextNote(trialOrder, getSelectedOctaves, activeNotes) {
         return;
     }
 
+    // Clear any previous feedback when starting to play a new note
+    clearFeedback();
+
     const noteToPlay = noteSequence[currentNoteIndex];
     const positionNumber = currentNoteIndex + 1;
 
@@ -439,7 +442,7 @@ export function endTraining() {
     document.getElementById('phaseIndicator').textContent = `Training complete! ${correctHits} correct hits out of ${totalHits} total responses.`;
 
     // Re-enable start button and randomize toggle
-    document.getElementById('startBtn').style.display = 'block';
+    document.getElementById('startBtn').style.display = 'inline-block';
     document.getElementById('startBtn').textContent = 'Start Again';
     const randomizeToggle = document.getElementById('randomizeToggle');
     randomizeToggle.style.pointerEvents = 'auto';
@@ -481,7 +484,7 @@ export function cancelTrial(trialOrder, getSelectedOctaves, activeNotes) {
         const gameScreen = document.getElementById('gameScreen');
         if (gameScreen.classList.contains('active')) {
             document.getElementById('targetNote').textContent = 'Press Start to Begin';
-            document.getElementById('startBtn').style.display = 'block';
+            document.getElementById('startBtn').style.display = 'inline-block';
             const randomizeToggle = document.getElementById('randomizeToggle');
             randomizeToggle.style.pointerEvents = 'auto';
             randomizeToggle.style.opacity = '1';
@@ -506,24 +509,21 @@ export function showFeedback(correct, reactionTime) {
 
     if (correct) {
         feedback.classList.add('correct');
-        feedback.textContent = `✓ Correct! RT: ${reactionTime}ms`;
+        feedback.textContent = `✓`;
     } else {
         feedback.classList.add('incorrect');
-        feedback.textContent = `✗ False alarm! RT: ${reactionTime}ms`;
+        feedback.textContent = `✗`;
     }
 
     feedback.classList.add('show');
-
-    setTimeout(() => {
-        clearFeedback();
-    }, 500);
+    // Removed timeout to keep feedback visible until next note starts
 }
 
 // Clear feedback
 export function clearFeedback() {
     const feedback = document.getElementById('feedback');
     feedback.className = 'feedback empty';
-    feedback.textContent = 'Feedback will appear here';
+    feedback.textContent = '';
 }
 
 // Stop all audio playback
@@ -592,6 +592,13 @@ export function getDisplayName(key) {
     }
 }
 
+// Reset sequence state
+export function resetSequenceState() {
+    isSequencePlaying = false;
+    currentNoteIndex = 0;
+    console.log('Sequence state reset');
+}
+
 // Get current state
 export function getState() {
     return {
@@ -604,6 +611,7 @@ export function getState() {
         isSequencePlaying,
         currentNoteIndex,
         noteSequence,
-        targetPositions
+        targetPositions,
+        noteTimeout
     };
 }
