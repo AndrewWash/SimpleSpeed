@@ -382,6 +382,9 @@ export function playNextNote(trialOrder, getSelectedOctaves, activeNotes) {
                 } else {
                     showFeedback(false, reactionTime);
                 }
+
+                // Update stats in real-time after user interaction
+                updateStats();
             }
 
             document.removeEventListener('keydown', responseHandler);
