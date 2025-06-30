@@ -620,7 +620,7 @@ h1 {
 
 .feedback.fade-out {
     opacity: 0 !important;
-    transition: opacity 0.5s ease;
+    transition: opacity 0.2s ease;
 }
 
 .feedback.show {

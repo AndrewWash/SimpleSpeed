@@ -14,6 +14,7 @@ let selectedInstruments = ['piano']; // Changed to array to support multiple sel
 let currentMode = 'naturals';
 let isRandomized = false;
 let isExtremeMode = false;
+let isNoDelayMode = false;
 let activeNotes = [];
 let totalTrials = 14;
 let trialOrder = [];
@@ -436,6 +437,13 @@ export function toggleExtremeMode() {
     return isExtremeMode;
 }
 
+// Toggle no delay mode
+export function toggleNoDelay() {
+    isNoDelayMode = !isNoDelayMode;
+    console.log('No delay mode toggled:', isNoDelayMode);
+    return isNoDelayMode;
+}
+
 // Generate trial order
 export function generateTrialOrder() {
     if (isRandomized) {
@@ -471,6 +479,7 @@ export function getState() {
         currentMode,
         isRandomized,
         isExtremeMode,
+        isNoDelayMode,
         activeNotes,
         totalTrials,
         trialOrder
