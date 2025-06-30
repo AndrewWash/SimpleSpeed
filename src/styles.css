@@ -94,43 +94,80 @@ h1 {
     color: #495057;
 }
 
-.instrument-buttons {
+.instrument-checkboxes {
     display: flex;
     justify-content: center;
-    gap: 15px;
+    gap: 20px;
     flex-wrap: wrap;
 }
 
-.instrument-btn {
-    padding: 15px 25px;
-    border: 3px solid #ddd;
-    border-radius: 10px;
+.instrument-checkboxes label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
     background-color: white;
     cursor: pointer;
     font-weight: bold;
-    font-size: 16px;
     transition: all 0.3s ease;
-    min-width: 120px;
-    text-align: center;
 }
 
-.instrument-btn:hover {
+.instrument-checkboxes label:hover {
     border-color: #007bff;
     background-color: #f8f9fa;
 }
 
-.instrument-btn.selected {
-    border-color: #007bff;
-    background-color: #e3f2fd;
-    color: #1565c0;
+.instrument-checkboxes label input[type="checkbox"] {
+    margin: 0;
 }
 
-.instrument-btn.unavailable {
+.instrument-checkboxes label input[type="checkbox"]:checked + span {
+    color: #007bff;
+}
+
+.instrument-checkboxes label.unavailable {
     border-color: #dc3545;
     background-color: #fff5f5;
     color: #721c24;
     cursor: not-allowed;
     opacity: 0.7;
+}
+
+#multiInstrumentLabel {
+    text-align: center;
+    font-weight: bold;
+    color: #007700;
+    margin: 20px 0;
+    font-size: 18px;
+}
+
+/* Extreme Mode Selector */
+.extreme-mode-selector {
+    margin: 30px 0;
+    padding: 20px;
+    background-color: #fff5f5;
+    border-radius: 10px;
+    border: 2px solid #ffcdd2;
+    display: none;
+}
+
+.extreme-mode-selector.show {
+    display: block;
+}
+
+.extreme-mode-selector h3 {
+    text-align: center;
+    margin-bottom: 10px;
+    color: #d32f2f;
+}
+
+.extreme-mode-subtext {
+    text-align: center;
+    color: #d32f2f;
+    margin-bottom: 15px;
+    font-style: italic;
 }
 
 /* Octave Selector */
@@ -149,8 +186,15 @@ h1 {
 
 .octave-selector h3 {
     text-align: center;
-    margin-bottom: 15px;
+    margin-bottom: 10px;
     color: #495057;
+}
+
+.octave-subtext {
+    text-align: center;
+    color: #666;
+    margin-bottom: 15px;
+    font-style: italic;
 }
 
 .octave-checkboxes {
@@ -628,6 +672,10 @@ h1 {
     background: linear-gradient(45deg, #e83e8c, #6f42c1);
 }
 
+.mode-badge.extreme {
+    background: linear-gradient(45deg, #dc3545, #fd7e14);
+}
+
 /* Mobile Responsive */
 @media (max-width: 768px) {
     .container {
@@ -655,12 +703,12 @@ h1 {
         gap: 15px;
     }
 
-    .instrument-buttons {
+    .instrument-checkboxes {
         flex-direction: column;
         align-items: center;
     }
 
-    .instrument-btn {
+    .instrument-checkboxes label {
         min-width: 200px;
     }
 

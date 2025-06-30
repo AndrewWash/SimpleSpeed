@@ -14,6 +14,7 @@ const instrumentSelector = document.getElementById('instrumentSelector');
 const octaveSelector = document.getElementById('octaveSelector');
 const modeGrid = document.getElementById('modeGrid');
 const randomizeToggle = document.getElementById('randomizeToggle');
+const extremeModeToggle = document.getElementById('extremeModeToggle');
 const toggleDescription = document.getElementById('toggleDescription');
 const responseButton = document.getElementById('responseButton');
 const inputMethods = document.getElementById('inputMethods');
@@ -43,7 +44,8 @@ async function initializeAudio() {
         TrialSelection.updateLoadingStatus(loadingStatus, instrumentSelector);
     } catch (error) {
         console.error('Error loading audio files:', error);
-        TrialSelection.showFileStructureHelp();
+        loadingStatus.className = 'loading-status error';
+        loadingStatus.innerHTML = '❌ Error loading audio files. Please check your connection.';
     }
 }
 
@@ -52,6 +54,12 @@ randomizeToggle.addEventListener('click', function() {
     const isRandomized = TrialSelection.toggleRandomization();
     randomizeToggle.classList.toggle('active', isRandomized);
     TrialSelection.updateToggleDescription(toggleDescription);
+});
+
+// Extreme mode toggle functionality
+extremeModeToggle.addEventListener('click', function() {
+    const isExtremeMode = TrialSelection.toggleExtremeMode();
+    extremeModeToggle.classList.toggle('active', isExtremeMode);
 });
 
 // Response handling
@@ -82,22 +90,26 @@ function switchToGameScreen() {
     const phaseIndicator = document.getElementById('phaseIndicator');
     const startBtn = document.getElementById('startBtn');
 
-    const { selectedInstrument, currentMode, totalTrials } = TrialSelection.getState();
+    const { selectedInstruments, currentMode, totalTrials, isExtremeMode } = TrialSelection.getState();
     const selectedOctaves = TrialSelection.getSelectedOctaves();
     const octaveText = selectedOctaves.length > 1 ? selectedOctaves.join(',') : selectedOctaves[0];
 
-    if (currentMode === 'naturals') {
-        modeBadge.textContent = `NATURALS (${selectedInstrument.toUpperCase()} ${octaveText})`;
-        modeBadge.className = 'mode-badge naturals';
+    // Format the instrument text
+    const instrumentText = selectedInstruments.length > 1 
+        ? `MULTI-INSTRUMENT` 
+        : selectedInstruments[0].toUpperCase();
+
+    if (currentMode === 'extreme') {
+        modeBadge.textContent = `EXTREME MODE (${instrumentText} ${octaveText})`;
+        modeBadge.className = 'mode-badge extreme';
+    } else if (currentMode === 'naturals') {
+        const modePrefix = isExtremeMode ? "EXTREME " : "";
+        modeBadge.textContent = `${modePrefix}NATURALS (${instrumentText} ${octaveText})`;
+        modeBadge.className = isExtremeMode ? 'mode-badge extreme' : 'mode-badge naturals';
     } else if (currentMode === 'chromatic') {
-        modeBadge.textContent = `CHROMATIC (${selectedInstrument.toUpperCase()} ${octaveText})`;
-        modeBadge.className = 'mode-badge chromatic';
-    } else if (currentMode === 'multi-octave') {
-        modeBadge.textContent = `MULTI-OCTAVE (${selectedInstrument.toUpperCase()})`;
-        modeBadge.className = 'mode-badge multi-octave';
-    } else if (currentMode === 'combined') {
-        modeBadge.textContent = 'COMBINED MODE';
-        modeBadge.className = 'mode-badge combined';
+        const modePrefix = isExtremeMode ? "EXTREME " : "";
+        modeBadge.textContent = `${modePrefix}CHROMATIC (${instrumentText} ${octaveText})`;
+        modeBadge.className = isExtremeMode ? 'mode-badge extreme' : 'mode-badge chromatic';
     }
 
     phaseIndicator.textContent = `Ready to start - ${totalTrials} trials ahead`;
@@ -170,21 +182,21 @@ function handleSpacebar(e) {
 function setupModeButtonsWithContext() {
     const naturalsMode = document.getElementById('naturalsMode');
     const chromaticMode = document.getElementById('chromaticMode');
-    const multiOctaveMode = document.getElementById('multiOctaveMode');
-    const combinedMode = document.getElementById('combinedMode');
 
     naturalsMode.onclick = () => TrialSelection.startMode('naturals', switchToGameScreen);
     chromaticMode.onclick = () => TrialSelection.startMode('chromatic', switchToGameScreen);
-    multiOctaveMode.onclick = () => TrialSelection.startMode('multi-octave', switchToGameScreen);
-    combinedMode.onclick = () => TrialSelection.startMode('combined', switchToGameScreen);
 }
 
-// Add event listeners for octave checkboxes
+// Add event listeners for octave and instrument checkboxes
 document.addEventListener('change', function(e) {
     if (e.target.classList.contains('octave-checkbox')) {
         TrialSelection.updateMultiOctaveLabel();
         TrialSelection.updateModeGrid();
         setupModeButtonsWithContext();
+    } else if (e.target.classList.contains('instrument-checkbox')) {
+        const instrument = e.target.value;
+        const isChecked = e.target.checked;
+        TrialSelection.handleInstrumentSelection(instrument, isChecked);
     }
 });
 

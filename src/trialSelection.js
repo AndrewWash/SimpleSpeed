@@ -10,9 +10,10 @@ const baseSharpNotes = ['CSharp', 'DSharp', 'FSharp', 'GSharp', 'ASharp'];
 const allBaseNotes = [...baseNotes, ...baseSharpNotes];
 
 // State variables
-let selectedInstrument = 'piano';
+let selectedInstruments = ['piano']; // Changed to array to support multiple selections
 let currentMode = 'naturals';
 let isRandomized = false;
+let isExtremeMode = false;
 let activeNotes = [];
 let totalTrials = 14;
 let trialOrder = [];
@@ -59,68 +60,143 @@ export function updateLoadingStatus(loadingStatus, instrumentSelector) {
     console.log('Instruments with complete octaves:', fullyLoadedInstruments);
 
     if (fullyLoadedInstruments.length > 0) {
-        loadingStatus.className = 'loading-status success';
-        loadingStatus.innerHTML = `🎉 ${fullyLoadedInstruments.length} instruments loaded successfully! (${totalLoaded} files)`;
+        // Hide loading status when files are loaded successfully
+        loadingStatus.style.display = 'none';
+
         instrumentSelector.classList.add('show');
         setupInstrumentButtons();
 
-        // Auto-select first available instrument
-        if (!selectedInstrument || !fullyLoadedInstruments.includes(selectedInstrument)) {
+        // Auto-select first available instrument if none selected
+        if (selectedInstruments.length === 0 || !selectedInstruments.some(inst => fullyLoadedInstruments.includes(inst))) {
             selectInstrument(fullyLoadedInstruments[0]);
         }
+
+        // Show extreme mode selector
+        const extremeModeSelector = document.getElementById('extremeModeSelector');
+        extremeModeSelector.classList.add('show');
+
+        // Show octave selector by default since we have at least one instrument selected
+        const octaveSelector = document.getElementById('octaveSelector');
+        octaveSelector.classList.add('show');
+        updateOctaveAvailability();
+
+        // Show mode grid by default since we have at least one octave selected by default
+        updateModeGrid();
     } else if (totalLoaded > 0) {
         loadingStatus.className = 'loading-status error';
         loadingStatus.innerHTML = `⚠️ Partial loading: ${totalLoaded} files. No complete octaves available.`;
-        showFileStructureHelp();
     } else {
         loadingStatus.className = 'loading-status error';
         loadingStatus.innerHTML = '❌ No audio files found. Please check file structure.';
-        showFileStructureHelp();
     }
 }
 
-// Show file structure help
-export function showFileStructureHelp() {
-    const fileStructureHelp = document.getElementById('fileStructureHelp');
-    fileStructureHelp.style.display = 'block';
-}
-
-// Setup instrument buttons
+// Setup instrument checkboxes
 export function setupInstrumentButtons() {
     instruments.forEach(instrument => {
-        const btn = document.getElementById(`${instrument}Btn`);
+        const checkbox = document.querySelector(`.instrument-checkbox[value="${instrument}"]`);
+        const label = checkbox.parentElement;
         const status = instrumentStatus[instrument];
 
         if (status.naturals >= 7 && status.sharps >= 5) {
-            btn.classList.add('available');
-            btn.classList.remove('unavailable');
-            btn.addEventListener('click', () => selectInstrument(instrument));
+            label.classList.remove('unavailable');
+            checkbox.disabled = false;
+            checkbox.addEventListener('change', () => handleInstrumentSelection(instrument, checkbox.checked));
         } else {
-            btn.classList.add('unavailable');
-            btn.classList.remove('available');
-            btn.title = `Missing files: ${7 - status.naturals} naturals, ${5 - status.sharps} sharps`;
+            label.classList.add('unavailable');
+            checkbox.disabled = true;
+            label.title = `Missing files: ${7 - status.naturals} naturals, ${5 - status.sharps} sharps`;
         }
     });
+
+    // Initialize with the default selection
+    updateMultiInstrumentLabel();
 }
 
-// Select instrument
-export function selectInstrument(instrument) {
-    selectedInstrument = instrument;
+// Handle instrument selection
+export function handleInstrumentSelection(instrument, isChecked) {
+    if (isChecked) {
+        // Add instrument to the selected list if not already there
+        if (!selectedInstruments.includes(instrument)) {
+            selectedInstruments.push(instrument);
+        }
+    } else {
+        // Remove instrument from the selected list
+        selectedInstruments = selectedInstruments.filter(inst => inst !== instrument);
 
-    // Update button states
-    instruments.forEach(inst => {
-        const btn = document.getElementById(`${inst}Btn`);
-        btn.classList.toggle('selected', inst === instrument);
-    });
+        // Ensure at least one instrument is selected
+        if (selectedInstruments.length === 0) {
+            // Find the first available instrument
+            const availableInstrument = instruments.find(inst => {
+                const status = instrumentStatus[inst];
+                return status.naturals >= 7 && status.sharps >= 5;
+            });
+
+            if (availableInstrument) {
+                selectedInstruments.push(availableInstrument);
+                const checkbox = document.querySelector(`.instrument-checkbox[value="${availableInstrument}"]`);
+                if (checkbox) checkbox.checked = true;
+            }
+        }
+    }
+
+    // Update the multi-instrument label
+    updateMultiInstrumentLabel();
+
+    // Show extreme mode selector
+    const extremeModeSelector = document.getElementById('extremeModeSelector');
+    extremeModeSelector.classList.add('show');
 
     // Show octave selector
     const octaveSelector = document.getElementById('octaveSelector');
     octaveSelector.classList.add('show');
     updateOctaveAvailability();
 
-    console.log(`Selected instrument: ${instrument}`);
+    console.log(`Selected instruments: ${selectedInstruments.join(', ')}`);
 
-    return selectedInstrument;
+    return selectedInstruments;
+}
+
+// Update multi-instrument label
+export function updateMultiInstrumentLabel() {
+    const multiInstrumentLabel = document.getElementById("multiInstrumentLabel");
+
+    if (selectedInstruments.length > 1) {
+        multiInstrumentLabel.textContent = "Multi-Instrument Mode Enabled";
+    } else {
+        multiInstrumentLabel.textContent = "";
+    }
+}
+
+// Legacy function for backward compatibility
+export function selectInstrument(instrument) {
+    // Clear all current selections
+    selectedInstruments = [];
+
+    // Add the single instrument
+    selectedInstruments.push(instrument);
+
+    // Update checkbox states
+    instruments.forEach(inst => {
+        const checkbox = document.querySelector(`.instrument-checkbox[value="${inst}"]`);
+        if (checkbox) checkbox.checked = inst === instrument;
+    });
+
+    // Update the multi-instrument label
+    updateMultiInstrumentLabel();
+
+    // Show extreme mode selector
+    const extremeModeSelector = document.getElementById('extremeModeSelector');
+    extremeModeSelector.classList.add('show');
+
+    // Show octave selector
+    const octaveSelector = document.getElementById('octaveSelector');
+    octaveSelector.classList.add('show');
+    updateOctaveAvailability();
+
+    console.log(`Selected instrument (legacy): ${instrument}`);
+
+    return selectedInstruments[0];
 }
 
 // Update octave availability
@@ -130,31 +206,40 @@ export function updateOctaveAvailability() {
     checkboxes.forEach(checkbox => {
         const octave = checkbox.value;
 
-        // Check if notes exist in the audioFiles structure with audio property
-        const octaveNaturals = baseNotes.filter(note => {
-            return audioFiles[selectedInstrument] && 
-                   audioFiles[selectedInstrument][octave] && 
-                   audioFiles[selectedInstrument][octave][note + octave] && 
-                   audioFiles[selectedInstrument][octave][note + octave].audio;
-        }).length;
+        // Check if the octave is complete for any of the selected instruments
+        let isCompleteForAnyInstrument = false;
 
-        const octaveSharps = baseSharpNotes.filter(note => {
-            return audioFiles[selectedInstrument] && 
-                   audioFiles[selectedInstrument][octave] && 
-                   audioFiles[selectedInstrument][octave][note + octave] && 
-                   audioFiles[selectedInstrument][octave][note + octave].audio;
-        }).length;
+        for (const instrument of selectedInstruments) {
+            // Check if notes exist in the audioFiles structure with audio property
+            const octaveNaturals = baseNotes.filter(note => {
+                return audioFiles[instrument] && 
+                       audioFiles[instrument][octave] && 
+                       audioFiles[instrument][octave][note + octave] && 
+                       audioFiles[instrument][octave][note + octave].audio;
+            }).length;
 
-        const isComplete = octaveNaturals === 7 && octaveSharps === 5;
+            const octaveSharps = baseSharpNotes.filter(note => {
+                return audioFiles[instrument] && 
+                       audioFiles[instrument][octave] && 
+                       audioFiles[instrument][octave][note + octave] && 
+                       audioFiles[instrument][octave][note + octave].audio;
+            }).length;
 
-        checkbox.disabled = !isComplete;
-        checkbox.parentElement.style.opacity = isComplete ? '1' : '0.5';
+            const isComplete = octaveNaturals === 7 && octaveSharps === 5;
 
-        if (!isComplete && checkbox.checked) {
-            checkbox.checked = false;
+            if (isComplete) {
+                isCompleteForAnyInstrument = true;
+                console.log(`${instrument} octave ${octave}: ${octaveNaturals} naturals, ${octaveSharps} sharps, complete: ${isComplete}`);
+                break; // No need to check other instruments if one is complete
+            }
         }
 
-        console.log(`${selectedInstrument} octave ${octave}: ${octaveNaturals} naturals, ${octaveSharps} sharps, complete: ${isComplete}`);
+        checkbox.disabled = !isCompleteForAnyInstrument;
+        checkbox.parentElement.style.opacity = isCompleteForAnyInstrument ? '1' : '0.5';
+
+        if (!isCompleteForAnyInstrument && checkbox.checked) {
+            checkbox.checked = false;
+        }
     });
 
     updateMultiOctaveLabel();
@@ -167,23 +252,27 @@ export function getSelectedOctaves() {
 }
 
 // Build active notes
-export function buildActiveNotes(instrument, mode) {
+export function buildActiveNotes(instruments, mode) {
+    // If a single instrument is passed as a string, convert it to an array
+    const instrumentsArray = Array.isArray(instruments) ? instruments : [instruments];
     const selectedOctaves = getSelectedOctaves();
     const activeNotes = [];
 
     let notesToUse = mode === 'naturals' ? baseNotes : allBaseNotes;
 
-    notesToUse.forEach(note => {
-        selectedOctaves.forEach(octave => {
-            // Check if the note exists in the audioFiles structure with audio property
-            if (audioFiles[instrument] && 
-                audioFiles[instrument][octave] && 
-                audioFiles[instrument][octave][note + octave] && 
-                audioFiles[instrument][octave][note + octave].audio) {
-                // Create a key in the format instrument_noteOctave (e.g., piano_C3)
-                const key = `${instrument}_${note}${octave}`;
-                activeNotes.push(key);
-            }
+    instrumentsArray.forEach(instrument => {
+        notesToUse.forEach(note => {
+            selectedOctaves.forEach(octave => {
+                // Check if the note exists in the audioFiles structure with audio property
+                if (audioFiles[instrument] && 
+                    audioFiles[instrument][octave] && 
+                    audioFiles[instrument][octave][note + octave] && 
+                    audioFiles[instrument][octave][note + octave].audio) {
+                    // Create a key in the format instrument_noteOctave (e.g., piano_C3)
+                    const key = `${instrument}_${note}${octave}`;
+                    activeNotes.push(key);
+                }
+            });
         });
     });
 
@@ -219,10 +308,6 @@ export function updateModeGrid() {
 export function setupModeButtons() {
     const naturalsMode = document.getElementById('naturalsMode');
     const chromaticMode = document.getElementById('chromaticMode');
-    const multiOctaveMode = document.getElementById('multiOctaveMode');
-    const combinedMode = document.getElementById('combinedMode');
-
-    const selectedOctaves = getSelectedOctaves();
 
     // Natural Notes Mode
     naturalsMode.classList.add('available');
@@ -233,40 +318,6 @@ export function setupModeButtons() {
     chromaticMode.classList.add('available');
     chromaticMode.classList.remove('unavailable');
     chromaticMode.onclick = () => startMode('chromatic');
-
-    // Multi-Octave Mode - available if 2+ octaves selected
-    if (selectedOctaves.length >= 2) {
-        multiOctaveMode.classList.add('available');
-        multiOctaveMode.classList.remove('unavailable', 'coming-soon');
-        multiOctaveMode.onclick = () => startMode('multi-octave');
-        // Remove coming soon badge if it exists
-        const badge = multiOctaveMode.querySelector('.coming-soon-badge');
-        if (badge) badge.remove();
-    } else {
-        multiOctaveMode.classList.add('unavailable');
-        multiOctaveMode.classList.remove('available');
-        multiOctaveMode.innerHTML = multiOctaveMode.innerHTML.replace(/<div class="unavailable-badge">.*?<\/div>/, '');
-        multiOctaveMode.innerHTML += '<div class="unavailable-badge">SELECT 2+ OCTAVES</div>';
-    }
-
-    // Combined Mode - check if multiple instruments available
-    const fullyLoadedInstruments = instruments.filter(instrument =>
-        instrumentStatus[instrument].naturals >= 7 && instrumentStatus[instrument].sharps >= 5
-    );
-
-    if (fullyLoadedInstruments.length > 1) {
-        combinedMode.classList.add('available');
-        combinedMode.classList.remove('unavailable', 'coming-soon');
-        combinedMode.onclick = () => startMode('combined');
-        // Remove coming soon badge if it exists
-        const badge = combinedMode.querySelector('.coming-soon-badge');
-        if (badge) badge.remove();
-    } else {
-        combinedMode.classList.add('unavailable');
-        combinedMode.classList.remove('available');
-        combinedMode.innerHTML = combinedMode.innerHTML.replace(/<div class="unavailable-badge">.*?<\/div>/, '');
-        combinedMode.innerHTML += '<div class="unavailable-badge">NEED 2+ INSTRUMENTS</div>';
-    }
 }
 
 // Start mode
@@ -274,24 +325,19 @@ export function startMode(mode, switchToGameScreen) {
     currentMode = mode;
 
     if (mode === 'naturals') {
-        activeNotes = buildActiveNotes(selectedInstrument, 'naturals');
+        activeNotes = buildActiveNotes(selectedInstruments, 'naturals');
         totalTrials = 14;
     } else if (mode === 'chromatic') {
-        activeNotes = buildActiveNotes(selectedInstrument, 'chromatic');
+        activeNotes = buildActiveNotes(selectedInstruments, 'chromatic');
         totalTrials = 24;
-    } else if (mode === 'multi-octave') {
-        activeNotes = buildActiveNotes(selectedInstrument, 'chromatic');
-        totalTrials = Math.min(48, activeNotes.length);
-    } else if (mode === 'combined') {
-        // Use all available instruments and all their notes
-        activeNotes = [];
-        instruments.forEach(instrument => {
-            if (instrumentStatus[instrument].naturals >= 7 && instrumentStatus[instrument].sharps >= 5) {
-                const instrumentNotes = buildActiveNotes(instrument, 'chromatic');
-                activeNotes.push(...instrumentNotes);
-            }
-        });
-        totalTrials = Math.min(60, activeNotes.length);
+    } else {
+        console.error(`Unknown mode: ${mode}`);
+        return;
+    }
+
+    // Apply extreme mode settings if enabled
+    if (isExtremeMode) {
+        currentMode = 'extreme';
     }
 
     console.log("Active Notes:", activeNotes);
@@ -335,6 +381,9 @@ export function startMode(mode, switchToGameScreen) {
                     } else if (mode === 'combined') {
                         modeBadge.textContent = 'COMBINED MODE';
                         modeBadge.className = 'mode-badge combined';
+                    } else if (mode === 'extreme') {
+                        modeBadge.textContent = `EXTREME MODE (${selectedInstrument.toUpperCase()} ${octaveText})`;
+                        modeBadge.className = 'mode-badge extreme';
                     }
 
                     phaseIndicator.textContent = `Ready to start - ${totalTrials} trials ahead`;
@@ -357,28 +406,21 @@ export function startMode(mode, switchToGameScreen) {
 export function updateToggleDescription(toggleDescription) {
     const selectedOctaves = getSelectedOctaves();
 
-    if (currentMode === 'combined') {
-        const description = 'All instruments and octaves';
-        if (isRandomized) {
-            toggleDescription.textContent = `Randomized order: ${description} (mixed randomly)`;
-        } else {
-            toggleDescription.textContent = `Fixed order: ${description} (instrument groups)`;
-        }
-    } else if (currentMode === 'multi-octave') {
-        const octaveText = `octaves ${selectedOctaves.join(', ')}`;
-        if (isRandomized) {
-            toggleDescription.textContent = `Randomized order: All notes across ${octaveText}`;
-        } else {
-            toggleDescription.textContent = `Fixed order: Notes grouped by octave (${octaveText})`;
-        }
+    // Format the instrument text
+    const instrumentText = selectedInstruments.length > 1 
+        ? `${selectedInstruments.map(i => i.toUpperCase()).join(', ')}` 
+        : selectedInstruments[0].toUpperCase();
+
+    const noteList = currentMode === 'naturals' ? 'C, D, E, F, G, A, B' : 'C, C#, D, D#, E, F, F#, G, G#, A, A#, B';
+    const octaveText = selectedOctaves.length > 1 ? `octaves ${selectedOctaves.join(', ')}` : `octave ${selectedOctaves[0]}`;
+
+    // Add extreme mode info if enabled
+    const extremeInfo = isExtremeMode ? ' (32 notes, 6 targets)' : '';
+
+    if (isRandomized) {
+        toggleDescription.textContent = `Randomized order: ${noteList} across ${octaveText} (${instrumentText})${extremeInfo}`;
     } else {
-        const noteList = currentMode === 'naturals' ? 'C, D, E, F, G, A, B' : 'C, C#, D, D#, E, F, F#, G, G#, A, A#, B';
-        const octaveText = selectedOctaves.length > 1 ? `octaves ${selectedOctaves.join(', ')}` : `octave ${selectedOctaves[0]}`;
-        if (isRandomized) {
-            toggleDescription.textContent = `Randomized order: ${noteList} across ${octaveText}`;
-        } else {
-            toggleDescription.textContent = `Fixed order: ${noteList} (${octaveText})`;
-        }
+        toggleDescription.textContent = `Fixed order: ${noteList} (${octaveText}) (${instrumentText})${extremeInfo}`;
     }
 }
 
@@ -386,6 +428,12 @@ export function updateToggleDescription(toggleDescription) {
 export function toggleRandomization() {
     isRandomized = !isRandomized;
     return isRandomized;
+}
+
+// Toggle extreme mode
+export function toggleExtremeMode() {
+    isExtremeMode = !isExtremeMode;
+    return isExtremeMode;
 }
 
 // Generate trial order
@@ -419,9 +467,10 @@ export function generateTrialOrder() {
 // Get current state
 export function getState() {
     return {
-        selectedInstrument,
+        selectedInstruments,
         currentMode,
         isRandomized,
+        isExtremeMode,
         activeNotes,
         totalTrials,
         trialOrder
