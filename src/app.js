@@ -15,6 +15,7 @@ const octaveSelector = document.getElementById('octaveSelector');
 const modeGrid = document.getElementById('modeGrid');
 const randomizeToggle = document.getElementById('randomizeToggle');
 const extremeModeToggle = document.getElementById('extremeModeToggle');
+const noDelayToggle = document.getElementById('noDelayToggle');
 const toggleDescription = document.getElementById('toggleDescription');
 const responseButton = document.getElementById('responseButton');
 const inputMethods = document.getElementById('inputMethods');
@@ -60,6 +61,12 @@ randomizeToggle.addEventListener('click', function() {
 extremeModeToggle.addEventListener('click', function() {
     const isExtremeMode = TrialSelection.toggleExtremeMode();
     extremeModeToggle.classList.toggle('active', isExtremeMode);
+});
+
+// No delay toggle functionality
+noDelayToggle.addEventListener('click', function() {
+    const isNoDelayMode = TrialSelection.toggleNoDelay();
+    noDelayToggle.classList.toggle('active', isNoDelayMode);
 });
 
 // Response handling

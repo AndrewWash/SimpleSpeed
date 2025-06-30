@@ -2,6 +2,7 @@
 // Handles running trials, playing notes, handling user responses, and providing feedback
 
 import { audioFiles } from './audioFileConstants.js';
+import { getState as getTrialSelectionState } from './trialSelection.js';
 
 // State variables
 let currentTrial = 0;
@@ -75,17 +76,14 @@ export function nextTrial(trialOrder, getSelectedOctaves, activeNotes) {
     updateStats();
     updatePhaseIndicator();
 
-    // Display note name (with octave if relevant)
+    // Display note name without octave
     const [instrument, noteOctave] = targetNote.split('_');
-    const octave = noteOctave.slice(-1);
     const note = noteOctave.slice(0, -1);
-    const displayNote = noteDisplayNames[note];
-
-    if (currentMode === 'multi-octave' || getSelectedOctaves().length > 1 || currentMode === 'combined') {
-        document.getElementById('targetNote').textContent = `${displayNote}${octave}`;
-    } else {
-        document.getElementById('targetNote').textContent = displayNote;
-    }
+    const noteMap = {
+        'CSharp': 'C#', 'DSharp': 'D#', 'FSharp': 'F#', 'GSharp': 'G#', 'ASharp': 'A#'
+    };
+    const displayNote = noteMap[note] || note;
+    document.getElementById('targetNote').textContent = displayNote;
 
     clearFeedback();
 
@@ -156,7 +154,14 @@ export function updatePhaseIndicator() {
 
 // Start note sequence
 export function startNoteSequence(trialOrder, getSelectedOctaves, activeNotes) {
-    document.getElementById('targetNote').textContent = `Target note is ${getDisplayName(targetNote)}`;
+    // Extract just the note name without octave
+    const [instrument, noteOctave] = targetNote.split('_');
+    const note = noteOctave.slice(0, -1);
+    const noteMap = {
+        'CSharp': 'C#', 'DSharp': 'D#', 'FSharp': 'F#', 'GSharp': 'G#', 'ASharp': 'A#'
+    };
+    const displayNote = noteMap[note] || note;
+    document.getElementById('targetNote').textContent = `Target note is ${displayNote}`;
     isSequencePlaying = true;
     currentNoteIndex = 0;
 
@@ -380,14 +385,12 @@ export function playNextNote(trialOrder, getSelectedOctaves, activeNotes) {
 
     const noteStartTime = Date.now();
 
-    let responded = false;
     const responseHandler = (e) => {
         // Accept both Space and Backspace keys
-        if ((e.code === 'Space' || e.code === 'Backspace') && !responded) {
+        if (e.code === 'Space' || e.code === 'Backspace') {
             // Prevent default browser behavior (scrolling for Space, navigation for Backspace)
             e.preventDefault();
 
-            responded = true;
             const reactionTime = Date.now() - noteStartTime;
 
             console.log(`Response detected! RT: ${reactionTime}ms, Target: ${isTargetNote}`);
@@ -405,8 +408,6 @@ export function playNextNote(trialOrder, getSelectedOctaves, activeNotes) {
                 // Update stats in real-time after user interaction
                 updateStats();
             }
-
-            document.removeEventListener('keydown', responseHandler);
         }
     };
 
@@ -416,13 +417,21 @@ export function playNextNote(trialOrder, getSelectedOctaves, activeNotes) {
         audio.pause();
     }, 1500);
 
+    // Check if no delay mode is active
+    const { isNoDelayMode } = getTrialSelectionState();
+    const nextDelay = isNoDelayMode ? 0 : 500;
+    console.log(`Next note delay: ${nextDelay}ms`);
+
     noteTimeout = setTimeout(() => {
+        // Remove the event listener at the end of the note
         document.removeEventListener('keydown', responseHandler);
         currentNoteIndex++;
-        const nextDelay = responded ? 500 : 0;
+
+        // Clear any existing feedback before playing the next note
+        clearFeedback();
 
         setTimeout(() => playNextNote(trialOrder, getSelectedOctaves, activeNotes), nextDelay);
-    }, 2000);
+    }, 1500);
 }
 
 // End sequence
@@ -538,22 +547,20 @@ export function showFeedback(correct, reactionTime) {
 
     feedback.classList.add('show');
 
+
     // Calculate time until the end of the note (1500ms from start)
     const timeUntilNoteEnd = Math.max(1500 - reactionTime, 0);
 
     // Start fade-out at the end of the note
     setTimeout(() => {
-        // Make sure the show class is still present when adding fade-out
-        if (!feedback.classList.contains('show')) {
-            feedback.classList.add('show');
-        }
+        // Add fade-out class to trigger the CSS transition
         feedback.classList.add('fade-out');
 
-        // Hide feedback after fade-out completes (1000ms)
-        setTimeout(() => {
-            hideFeedback();
-        }, 1000);
-    }, timeUntilNoteEnd);
+        // Hide feedback after fade-out completes
+        //setTimeout(() => {
+            //hideFeedback();
+       // }, 200);
+   }, timeUntilNoteEnd);
 }
 
 // Clear feedback
@@ -572,7 +579,7 @@ function hideFeedback() {
     setTimeout(() => {
         feedback.className = 'feedback empty';
         feedback.textContent = '';
-    }, 50);
+    }, 2);
 }
 
 // Stop all audio playback
