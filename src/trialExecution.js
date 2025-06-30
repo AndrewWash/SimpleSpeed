@@ -91,9 +91,22 @@ export function nextTrial(trialOrder, getSelectedOctaves, activeNotes) {
     const cancelTrialBtn = document.getElementById('cancelTrial');
     cancelTrialBtn.style.display = 'block';
 
-    const audio = getAudioFromKey(targetNote);
+    // Always use octave 3 for the target note demonstration
+    // Create a key for the same note but in octave 3
+    const note3 = note + '3';
+    const demoKey = `${instrument}_${note3}`;
+
+    // Try to get the audio for the octave 3 version
+    let audio = getAudioFromKey(demoKey);
+
+    // If the octave 3 version isn't available, fall back to the original note
+    if (!audio) {
+        console.warn(`Octave 3 version of ${note} not available for ${instrument}, using original note`);
+        audio = getAudioFromKey(targetNote);
+    }
+
     if (audio) {
-        console.log('playing note');
+        console.log('playing note from octave 3');
         audio.currentTime = 0;
         audio.play();
 
@@ -179,21 +192,26 @@ export function startNoteSequence(trialOrder, getSelectedOctaves, activeNotes) {
 
     noteSequence = generateConstrainedSequence(targetNote, activeNotes);
 
+    // Extract the base note (without instrument or octave) from the target
+    const [targetInstrument, targetNoteOctave] = targetNote.split('_');
+    const targetNoteBase = targetNoteOctave.slice(0, -1); // Remove the octave number
+
+    // Function to determine if a note is a target note
+    // Any note from any instrument or octave matching the TARGET NOTE will count as a target note
+    const isTargetNote = (note) => {
+        const [instrument, noteOctave] = note.split('_');
+        const noteWithoutOctave = noteOctave.slice(0, -1); // Remove the octave number
+        return noteWithoutOctave === targetNoteBase;
+    };
+
     targetPositions = [];
     noteSequence.forEach((note, index) => {
-        const isTarget = currentMode === 'combined' ?
-            extractBaseNote(note) === extractBaseNote(targetNote) :
-            note === targetNote;
-        if (isTarget) {
+        if (isTargetNote(note)) {
             targetPositions.push(index + 1);
         }
     });
 
-    const targetCount = noteSequence.filter(note =>
-        currentMode === 'combined' ?
-            extractBaseNote(note) === extractBaseNote(targetNote) :
-            note === targetNote
-    ).length;
+    const targetCount = noteSequence.filter(note => isTargetNote(note)).length;
 
     console.log(`Target note appears ${targetCount} times`);
     console.log(`Target positions: ${targetPositions.join(', ')}`);
@@ -206,12 +224,16 @@ export function startNoteSequence(trialOrder, getSelectedOctaves, activeNotes) {
 
 // Generate constrained sequence
 export function generateConstrainedSequence(target, availableNotes) {
-    const targetBase = currentMode === 'combined' ? extractBaseNote(target) : target;
+    // Extract the base note (without instrument or octave) from the target
+    const [targetInstrument, targetNoteOctave] = target.split('_');
+    const targetNote = targetNoteOctave.slice(0, -1); // Remove the octave number
 
+    // Function to determine if a note is a target note
+    // Any note from any instrument or octave matching the TARGET NOTE will count as a target note
     const isTargetNote = (note) => {
-        return currentMode === 'combined' ?
-            extractBaseNote(note) === targetBase :
-            note === target;
+        const [instrument, noteOctave] = note.split('_');
+        const noteWithoutOctave = noteOctave.slice(0, -1); // Remove the octave number
+        return noteWithoutOctave === targetNote;
     };
 
     const nonTargetNotes = availableNotes.filter(note => !isTargetNote(note));
@@ -279,11 +301,16 @@ export function generateConstrainedSequence(target, availableNotes) {
 
 // Generate fallback sequence
 export function generateFallbackSequence(target, availableNotes) {
-    const targetBase = currentMode === 'combined' ? extractBaseNote(target) : target;
+    // Extract the base note (without instrument or octave) from the target
+    const [targetInstrument, targetNoteOctave] = target.split('_');
+    const targetNote = targetNoteOctave.slice(0, -1); // Remove the octave number
+
+    // Function to determine if a note is a target note
+    // Any note from any instrument or octave matching the TARGET NOTE will count as a target note
     const isTargetNote = (note) => {
-        return currentMode === 'combined' ?
-            extractBaseNote(note) === targetBase :
-            note === target;
+        const [instrument, noteOctave] = note.split('_');
+        const noteWithoutOctave = noteOctave.slice(0, -1); // Remove the octave number
+        return noteWithoutOctave === targetNote;
     };
 
     // Determine sequence length and target count based on mode
@@ -318,11 +345,16 @@ export function generateFallbackSequence(target, availableNotes) {
 
 // Validate sequence constraints
 export function validateSequenceConstraints(sequence, target) {
-    const targetBase = currentMode === 'combined' ? extractBaseNote(target) : target;
+    // Extract the base note (without instrument or octave) from the target
+    const [targetInstrument, targetNoteOctave] = target.split('_');
+    const targetNote = targetNoteOctave.slice(0, -1); // Remove the octave number
+
+    // Function to determine if a note is a target note
+    // Any note from any instrument or octave matching the TARGET NOTE will count as a target note
     const isTargetNote = (note) => {
-        return currentMode === 'combined' ?
-            extractBaseNote(note) === targetBase :
-            note === target;
+        const [instrument, noteOctave] = note.split('_');
+        const noteWithoutOctave = noteOctave.slice(0, -1); // Remove the octave number
+        return noteWithoutOctave === targetNote;
     };
 
     // Determine expected target count based on mode
@@ -368,9 +400,15 @@ export function playNextNote(trialOrder, getSelectedOctaves, activeNotes) {
     const noteToPlay = noteSequence[currentNoteIndex];
     const positionNumber = currentNoteIndex + 1;
 
-    const isTargetNote = currentMode === 'combined' ?
-        extractBaseNote(noteToPlay) === extractBaseNote(targetNote) :
-        noteToPlay === targetNote;
+    // Extract the base note (without instrument or octave) from the target
+    const [targetInstrument, targetNoteOctave] = targetNote.split('_');
+    const targetNoteBase = targetNoteOctave.slice(0, -1); // Remove the octave number
+
+    // Determine if the note to play is a target note
+    // Any note from any instrument or octave matching the TARGET NOTE will count as a target note
+    const [playInstrument, playNoteOctave] = noteToPlay.split('_');
+    const playNoteBase = playNoteOctave.slice(0, -1); // Remove the octave number
+    const isTargetNote = playNoteBase === targetNoteBase;
 
     // const sequenceLength = currentMode === 'extreme' ? 32 : 16;
     console.log(`Playing note ${positionNumber}/${sequenceLength}: ${getDisplayName(noteToPlay)} ${isTargetNote ? '(TARGET!)' : ''}`);
