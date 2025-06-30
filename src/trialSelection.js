@@ -60,7 +60,7 @@ export function updateLoadingStatus(loadingStatus, instrumentSelector) {
 
     if (fullyLoadedInstruments.length > 0) {
         loadingStatus.className = 'loading-status success';
-        loadingStatus.innerHTML = `🎉 ${fullyLoadedInstruments.length} instrument(s) loaded successfully! (${totalLoaded} files)`;
+        loadingStatus.innerHTML = `🎉 ${fullyLoadedInstruments.length} instruments loaded successfully! (${totalLoaded} files)`;
         instrumentSelector.classList.add('show');
         setupInstrumentButtons();
 

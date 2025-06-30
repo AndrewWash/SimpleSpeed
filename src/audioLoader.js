@@ -22,7 +22,7 @@ function loadAudioFiles() {
                 audioFiles[instrument][octave][note].isSharp = isSharp;
 
                 // Create the file path - all notes are now in the same directory for the octave
-                const path = `sounds/${instrument}/${octave}/${note}.wav`;
+                const path = `../sounds/${instrument}/${octave}/${note}.wav`;
 
                 // Create a promise for loading this audio file
                 const loadPromise = new Promise((resolve, reject) => {
@@ -38,8 +38,8 @@ function loadAudioFiles() {
                     });
 
                     // Handle errors
-                    audio.addEventListener('error', () => {
-                        console.warn(`✗ Missing: ${instrument} ${octave} ${note} (${path})`);
+                    audio.addEventListener('error', (e) => {
+                        console.error(`✗ Missing: ${instrument} ${octave} ${note} (${path})`);
                         // Resolve anyway to not block the loading process
                         resolve();
                     });
