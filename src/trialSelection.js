@@ -446,29 +446,61 @@ export function toggleNoDelay() {
 
 // Generate trial order
 export function generateTrialOrder() {
-    if (isRandomized) {
-        const shuffledNotes = [...activeNotes];
-        for (let i = shuffledNotes.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [shuffledNotes[i], shuffledNotes[j]] = [shuffledNotes[j], shuffledNotes[i]];
-        }
+    // Get unique base notes (without instrument or octave)
+    const getBaseNote = (noteKey) => {
+        const [instrument, noteOctave] = noteKey.split('_');
+        return noteOctave.slice(0, -1); // Remove the octave number
+    };
 
-        if (currentMode === 'combined' || currentMode === 'multi-octave') {
-            trialOrder = shuffledNotes.slice(0, totalTrials);
-        } else {
-            trialOrder = [...shuffledNotes, ...shuffledNotes];
+    // Group notes by their base note (C, C#, D, etc.)
+    const notesByBaseNote = {};
+    activeNotes.forEach(note => {
+        const baseNote = getBaseNote(note);
+        if (!notesByBaseNote[baseNote]) {
+            notesByBaseNote[baseNote] = [];
         }
+        notesByBaseNote[baseNote].push(note);
+    });
 
-        console.log('Randomized trial order generated:', trialOrder);
+    // Get the list of unique base notes
+    const uniqueBaseNotes = Object.keys(notesByBaseNote);
+
+    // For sequential mode, sort the base notes in chromatic order
+    if (!isRandomized) {
+        // Define the chromatic order
+        const chromaticOrder = ['C', 'CSharp', 'D', 'DSharp', 'E', 'F', 'FSharp', 'G', 'GSharp', 'A', 'ASharp', 'B'];
+        uniqueBaseNotes.sort((a, b) => chromaticOrder.indexOf(a) - chromaticOrder.indexOf(b));
     } else {
-        if (currentMode === 'combined' || currentMode === 'multi-octave') {
-            trialOrder = activeNotes.slice(0, totalTrials);
-        } else {
-            trialOrder = [...activeNotes, ...activeNotes];
+        // For random mode, shuffle the unique base notes
+        for (let i = uniqueBaseNotes.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [uniqueBaseNotes[i], uniqueBaseNotes[j]] = [uniqueBaseNotes[j], uniqueBaseNotes[i]];
         }
-        console.log('Fixed trial order:', trialOrder);
     }
 
+    // Create the trial order using one note for each unique base note
+    let baseTrialOrder = [];
+    uniqueBaseNotes.forEach(baseNote => {
+        // Randomly select one note from each base note group
+        const notesForThisBase = notesByBaseNote[baseNote];
+        const randomIndex = Math.floor(Math.random() * notesForThisBase.length);
+        baseTrialOrder.push(notesForThisBase[randomIndex]);
+    });
+
+    // For combined or multi-octave modes, limit to totalTrials
+    if (currentMode === 'combined' || currentMode === 'multi-octave') {
+        trialOrder = baseTrialOrder.slice(0, totalTrials);
+    } else {
+        // Repeat the sequence to match the expected total trials
+        trialOrder = [];
+        while (trialOrder.length < totalTrials) {
+            trialOrder = [...trialOrder, ...baseTrialOrder];
+        }
+        // Trim to exact totalTrials if needed
+        trialOrder = trialOrder.slice(0, totalTrials);
+    }
+
+    console.log(isRandomized ? 'Randomized trial order generated:' : 'Fixed trial order:', trialOrder);
     return trialOrder;
 }
 
