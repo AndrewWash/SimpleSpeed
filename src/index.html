@@ -21,56 +21,38 @@
 			🎵 Loading audio files...
 		</div>
 
-		<div class="file-structure-help"
-				id="fileStructureHelp"
-				style="display: none;">
-			<strong>Required File Structure:</strong><br>
-			sounds/<br>
-			├── piano/<br>
-			│ ├── 2/ (A2.wav, ASharp2.wav, B2.wav, C2.wav, CSharp2.wav, ...)<br>
-			│ ├── 3/ (A3.wav, ASharp3.wav, B3.wav, C3.wav, CSharp3.wav, ...)<br>
-			│ ├── 4/ (A4.wav, ASharp4.wav, B4.wav, C4.wav, CSharp4.wav, ...)<br>
-			│ └── 5/ (A5.wav, ASharp5.wav, B5.wav, C5.wav, CSharp5.wav, ...)<br>
-			├── guitar/<br>
-			│ ├── 2/ (...same note naming...)<br>
-			│ ├── 3/ (...same note naming...)<br>
-			│ └── 4/ (...same note naming...)<br>
-			└── sax/<br>
-			&nbsp;&nbsp;&nbsp;&nbsp;├── 2/ (...same note naming...)<br>
-			&nbsp;&nbsp;&nbsp;&nbsp;├── 3/ (...same note naming...)<br>
-			&nbsp;&nbsp;&nbsp;&nbsp;└── 4/ (...same note naming...)<br><br>
-			<em>Files are named with note and octave: A2.wav, ASharp2.wav, B2.wav, etc.</em><br>
-			<em>App will detect which octaves are available for each instrument.</em>
-		</div>
 
 		<!-- Instrument Selector -->
 		<div class="instrument-selector"
 				id="instrumentSelector">
-			<h3>🎼 Select Instrument</h3>
-			<div class="instrument-buttons"
-					id="instrumentButtons">
-				<div class="instrument-btn"
-						id="pianoBtn"
-						data-instrument="piano">
-					🎹 Piano
-				</div>
-				<div class="instrument-btn"
-						id="guitarBtn"
-						data-instrument="guitar">
-					🎸 Guitar
-				</div>
-				<div class="instrument-btn"
-						id="saxBtn"
-						data-instrument="sax">
-					🎷 Saxophone
-				</div>
+			<h3>🎼 Select Instruments</h3>
+			<div class="instrument-checkboxes"
+					id="instrumentCheckboxes">
+				<label>
+					<input type="checkbox"
+							value="piano"
+							class="instrument-checkbox"
+							checked> <span>🎹 Piano</span>
+				</label>
+				<label>
+					<input type="checkbox"
+							value="guitar"
+							class="instrument-checkbox"> <span>🎸 Guitar</span>
+				</label>
+				<label>
+					<input type="checkbox"
+							value="sax"
+							class="instrument-checkbox"> <span>🎷 Saxophone</span>
+				</label>
 			</div>
+			<div id="multiInstrumentLabel"></div>
 		</div>
 
 		<!-- Octave Selector -->
 		<div class="octave-selector"
 				id="octaveSelector">
 			<h3>🔢 Select Octaves</h3>
+			<p class="octave-subtext">Train across multiple octaves for advanced pitch recognition</p>
 			<div class="octave-checkboxes">
 				<label>
 					<input type="checkbox"
@@ -97,6 +79,22 @@
 			<div id="multiOctaveLabel"></div>
 		</div>
 
+
+		<!-- Extreme Mode Selector -->
+		<div class="extreme-mode-selector"
+				id="extremeModeSelector">
+			<h3>🔥 Extreme Mode</h3>
+			<p class="extreme-mode-subtext">32 notes with 6 targets (instead of 16 notes with 4 targets)</p>
+			<div class="toggle-container">
+				<span>Normal</span>
+				<div class="toggle-switch"
+						id="extremeModeToggle">
+					<div class="slider"></div>
+				</div>
+				<span>Extreme</span>
+			</div>
+		</div>
+
 		<div class="mode-grid"
 				id="modeGrid"
 				style="display: none;">
@@ -114,23 +112,6 @@
 				<div class="mode-title">Complete Chromatic</div>
 				<div class="mode-description">Full chromatic scale training with all 12 semitones</div>
 				<div class="mode-details">24 trials • All notes including sharps</div>
-			</div>
-
-			<div class="mode-card coming-soon"
-					id="multiOctaveMode">
-				<div class="coming-soon-badge">COMING SOON</div>
-				<div class="mode-icon">🎼</div>
-				<div class="mode-title">Multi-Octave</div>
-				<div class="mode-description">Train across multiple octaves for advanced pitch recognition</div>
-				<div class="mode-details">Multiple octaves • Extended range</div>
-			</div>
-
-			<div class="mode-card available"
-					id="combinedMode">
-				<div class="mode-icon">🌈</div>
-				<div class="mode-title">Combined Mode</div>
-				<div class="mode-description">Ultimate challenge: All instruments, all notes, all octaves</div>
-				<div class="mode-details">Multi-timbre • All available sounds</div>
 			</div>
 		</div>
 	</div>

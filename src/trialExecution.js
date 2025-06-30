@@ -213,6 +213,12 @@ export function generateConstrainedSequence(target, availableNotes) {
     let attempts = 0;
     const maxAttempts = 100;
 
+    // Determine sequence length and target count based on mode
+    const isExtremeMode = currentMode === 'extreme';
+    const sequenceLength = isExtremeMode ? 32 : 16;
+    const targetCount = isExtremeMode ? 6 : 4;
+    const nonTargetCount = sequenceLength - 1 - targetCount; // -1 for first note
+
     while (attempts < maxAttempts) {
         attempts++;
         let sequence = [];
@@ -223,19 +229,19 @@ export function generateConstrainedSequence(target, availableNotes) {
         let remainingNotes = [];
 
         const possibleTargets = availableNotes.filter(note => isTargetNote(note));
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < targetCount; i++) {
             const randomTarget = possibleTargets[Math.floor(Math.random() * possibleTargets.length)];
             remainingNotes.push(randomTarget);
         }
 
-        for (let i = 0; i < 11; i++) {
+        for (let i = 0; i < nonTargetCount; i++) {
             const randomNote = nonTargetNotes[Math.floor(Math.random() * nonTargetNotes.length)];
             remainingNotes.push(randomNote);
         }
 
         let placementSuccess = true;
 
-        for (let pos = 1; pos < 16; pos++) {
+        for (let pos = 1; pos < sequenceLength; pos++) {
             let availableForPosition = [...remainingNotes];
 
             if (isTargetNote(sequence[pos - 1])) {
@@ -256,7 +262,7 @@ export function generateConstrainedSequence(target, availableNotes) {
         }
 
         const finalTargetCount = sequence.filter(note => isTargetNote(note)).length;
-        if (placementSuccess && finalTargetCount === 4) {
+        if (placementSuccess && finalTargetCount === targetCount) {
             console.log(`Sequence generated successfully in ${attempts} attempts`);
             return sequence;
         }
@@ -275,6 +281,11 @@ export function generateFallbackSequence(target, availableNotes) {
             note === target;
     };
 
+    // Determine sequence length and target count based on mode
+    const isExtremeMode = currentMode === 'extreme';
+    const targetCount = isExtremeMode ? 6 : 4;
+    const nonTargetCount = isExtremeMode ? 25 : 11; // 32-6-1 or 16-4-1 (minus first note)
+
     const nonTargetNotes = availableNotes.filter(note => !isTargetNote(note));
     const possibleTargets = availableNotes.filter(note => isTargetNote(note));
 
@@ -283,11 +294,11 @@ export function generateFallbackSequence(target, availableNotes) {
     sequence.push(nonTargetNotes[Math.floor(Math.random() * nonTargetNotes.length)]);
 
     let remainingNotes = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < targetCount; i++) {
         const randomTarget = possibleTargets[Math.floor(Math.random() * possibleTargets.length)];
         remainingNotes.push(randomTarget);
     }
-    for (let i = 0; i < 11; i++) {
+    for (let i = 0; i < nonTargetCount; i++) {
         remainingNotes.push(nonTargetNotes[Math.floor(Math.random() * nonTargetNotes.length)]);
     }
 
@@ -309,6 +320,10 @@ export function validateSequenceConstraints(sequence, target) {
             note === target;
     };
 
+    // Determine expected target count based on mode
+    const isExtremeMode = currentMode === 'extreme';
+    const expectedTargetCount = isExtremeMode ? 6 : 4;
+
     let violations = [];
 
     if (isTargetNote(sequence[0])) {
@@ -322,8 +337,8 @@ export function validateSequenceConstraints(sequence, target) {
     }
 
     const targetCount = sequence.filter(note => isTargetNote(note)).length;
-    if (targetCount !== 4) {
-        violations.push(`Wrong target count: ${targetCount} (should be 4)`);
+    if (targetCount !== expectedTargetCount) {
+        violations.push(`Wrong target count: ${targetCount} (should be ${expectedTargetCount})`);
     }
 
     if (violations.length > 0) {
@@ -335,7 +350,10 @@ export function validateSequenceConstraints(sequence, target) {
 
 // Play next note
 export function playNextNote(trialOrder, getSelectedOctaves, activeNotes) {
-    if (currentNoteIndex >= 16 || !isSequencePlaying) {
+    // Determine sequence length based on mode
+    const sequenceLength = currentMode === 'extreme' ? 32 : 16;
+
+    if (currentNoteIndex >= sequenceLength || !isSequencePlaying) {
         endSequence(trialOrder, getSelectedOctaves, activeNotes);
         return;
     }
@@ -349,7 +367,8 @@ export function playNextNote(trialOrder, getSelectedOctaves, activeNotes) {
         extractBaseNote(noteToPlay) === extractBaseNote(targetNote) :
         noteToPlay === targetNote;
 
-    console.log(`Playing note ${positionNumber}/16: ${getDisplayName(noteToPlay)} ${isTargetNote ? '(TARGET!)' : ''}`);
+    // const sequenceLength = currentMode === 'extreme' ? 32 : 16;
+    console.log(`Playing note ${positionNumber}/${sequenceLength}: ${getDisplayName(noteToPlay)} ${isTargetNote ? '(TARGET!)' : ''}`);
 
     const audio = getAudioFromKey(noteToPlay);
     if (audio) {
@@ -402,7 +421,7 @@ export function playNextNote(trialOrder, getSelectedOctaves, activeNotes) {
         currentNoteIndex++;
         const nextDelay = responded ? 500 : 0;
 
-        setTimeout(playNextNote, nextDelay);
+        setTimeout(() => playNextNote(trialOrder, getSelectedOctaves, activeNotes), nextDelay);
     }, 2000);
 }
 
