@@ -567,11 +567,16 @@ h1 {
     font-weight: bold;
     font-size: 36px;
     opacity: 0;
-    transition: opacity 0.05s ease;
+    transition: opacity 1s ease;
     padding: 20px;
     border-radius: 8px;
     width: 100%;
     text-align: center;
+}
+
+.feedback.fade-out {
+    opacity: 0 !important;
+    transition: opacity 0.5s ease;
 }
 
 .feedback.show {
