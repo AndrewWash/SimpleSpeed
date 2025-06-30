@@ -151,7 +151,7 @@ export function updatePhaseIndicator() {
     }
 
     document.getElementById('phaseIndicator').textContent =
-        `Trial ${currentTrial} of ${totalTrials} - Target: ${displayNote} (${modeText} ${orderType})`;
+        `Trial ${currentTrial} of ${totalTrials}`;
 }
 
 // Start note sequence
