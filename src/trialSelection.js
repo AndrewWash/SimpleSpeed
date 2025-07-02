@@ -405,24 +405,8 @@ export function startMode(mode, switchToGameScreen) {
 
 // Update toggle description
 export function updateToggleDescription(toggleDescription) {
-    const selectedOctaves = getSelectedOctaves();
-
-    // Format the instrument text
-    const instrumentText = selectedInstruments.length > 1 
-        ? `${selectedInstruments.map(i => i.toUpperCase()).join(', ')}` 
-        : selectedInstruments[0].toUpperCase();
-
-    const noteList = currentMode === 'naturals' ? 'C, D, E, F, G, A, B' : 'C, C#, D, D#, E, F, F#, G, G#, A, A#, B';
-    const octaveText = selectedOctaves.length > 1 ? `octaves ${selectedOctaves.join(', ')}` : `octave ${selectedOctaves[0]}`;
-
-    // Add extreme mode info if enabled
-    const extremeInfo = isExtremeMode ? ' (32 notes, 6 targets)' : '';
-
-    if (isRandomized) {
-        toggleDescription.textContent = `Randomized order: ${noteList} across ${octaveText} (${instrumentText})${extremeInfo}`;
-    } else {
-        toggleDescription.textContent = `Fixed order: ${noteList} (${octaveText}) (${instrumentText})${extremeInfo}`;
-    }
+    // No text content is set as per the requirement to remove the description text
+    toggleDescription.textContent = '';
 }
 
 // Toggle randomization
