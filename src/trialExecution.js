@@ -240,27 +240,48 @@ export function generateConstrainedSequence(target, availableNotes) {
     let attempts = 0;
     const maxAttempts = 100;
 
-    // Determine sequence length and target count based on mode
+    // Determine sequence length based on mode
     const isExtremeMode = currentMode === 'extreme';
     const sequenceLength = isExtremeMode ? 32 : 16;
-    const targetCount = isExtremeMode ? 6 : 4;
+
+    // Determine target count with weighted distribution
+    // Normal mode: 3-5 with 4 weighted most heavily
+    // Extreme mode: 5-7 with 6 weighted most heavily
+    let targetCount;
+    if (isExtremeMode) {
+        // Extreme mode: 5-7 with 6 weighted most heavily (60% chance of 6, 20% each for 5 and 7)
+        const rand = Math.random();
+        if (rand < 0.2) targetCount = 5;
+        else if (rand < 0.8) targetCount = 6;
+        else targetCount = 7;
+    } else {
+        // Normal mode: 3-5 with 4 weighted most heavily (60% chance of 4, 20% each for 3 and 5)
+        const rand = Math.random();
+        if (rand < 0.2) targetCount = 3;
+        else if (rand < 0.8) targetCount = 4;
+        else targetCount = 5;
+    }
+
     const nonTargetCount = sequenceLength - 1 - targetCount; // -1 for first note
 
     while (attempts < maxAttempts) {
         attempts++;
         let sequence = [];
 
+        // First note is always non-target
         const firstNote = nonTargetNotes[Math.floor(Math.random() * nonTargetNotes.length)];
         sequence.push(firstNote);
 
         let remainingNotes = [];
 
+        // Select target notes
         const possibleTargets = availableNotes.filter(note => isTargetNote(note));
         for (let i = 0; i < targetCount; i++) {
             const randomTarget = possibleTargets[Math.floor(Math.random() * possibleTargets.length)];
             remainingNotes.push(randomTarget);
         }
 
+        // Select non-target notes
         for (let i = 0; i < nonTargetCount; i++) {
             const randomNote = nonTargetNotes[Math.floor(Math.random() * nonTargetNotes.length)];
             remainingNotes.push(randomNote);
@@ -268,11 +289,82 @@ export function generateConstrainedSequence(target, availableNotes) {
 
         let placementSuccess = true;
 
+        // For extreme mode, ensure the final target note is within the last 7 notes
+        if (isExtremeMode) {
+            // Shuffle the remaining notes
+            for (let i = remainingNotes.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [remainingNotes[i], remainingNotes[j]] = [remainingNotes[j], remainingNotes[i]];
+            }
+
+            // Find all target notes in the shuffled array
+            const targetIndices = [];
+            remainingNotes.forEach((note, index) => {
+                if (isTargetNote(note)) {
+                    targetIndices.push(index);
+                }
+            });
+
+            // Ensure at least one target is in the last 7 positions
+            let hasTargetInLast7 = false;
+            for (const index of targetIndices) {
+                if (index >= remainingNotes.length - 7) {
+                    hasTargetInLast7 = true;
+                    break;
+                }
+            }
+
+            if (!hasTargetInLast7 && targetIndices.length > 0) {
+                // Move one target to a position in the last 7
+                const targetToMove = targetIndices[targetIndices.length - 1];
+                const newPosition = remainingNotes.length - Math.floor(Math.random() * 7) - 1;
+
+                // Swap the target with the note at the new position
+                const temp = remainingNotes[targetToMove];
+                remainingNotes[targetToMove] = remainingNotes[newPosition];
+                remainingNotes[newPosition] = temp;
+            }
+        }
+
         for (let pos = 1; pos < sequenceLength; pos++) {
             let availableForPosition = [...remainingNotes];
 
-            if (isTargetNote(sequence[pos - 1])) {
+            // Check for potential TN->non-TN->TN pattern (not allowed in any mode)
+            if (pos >= 2) {
+                // If we have a TN followed by a non-TN, don't allow another TN
+                if (isTargetNote(sequence[pos - 2]) && !isTargetNote(sequence[pos - 1])) {
+                    availableForPosition = availableForPosition.filter(note => !isTargetNote(note));
+                }
+            }
+
+            // Prevent consecutive target notes (TN->TN pattern, not allowed in any mode)
+            if (pos >= 1 && isTargetNote(sequence[pos - 1])) {
                 availableForPosition = availableForPosition.filter(note => !isTargetNote(note));
+            }
+
+            // For extreme mode, no TN with same octave/instrument within 5 notes of each other
+            if (isExtremeMode && pos > 1) {
+                const recentNotes = sequence.slice(Math.max(0, pos - 5), pos);
+
+                availableForPosition = availableForPosition.filter(note => {
+                    if (!isTargetNote(note)) return true;
+
+                    const [noteInstrument, noteWithOctave] = note.split('_');
+                    const noteOctave = noteWithOctave.slice(-1);
+
+                    // Check if there's a target note with the same instrument and octave in recent notes
+                    for (const recentNote of recentNotes) {
+                        if (isTargetNote(recentNote)) {
+                            const [recentInstrument, recentWithOctave] = recentNote.split('_');
+                            const recentOctave = recentWithOctave.slice(-1);
+
+                            if (noteInstrument === recentInstrument && noteOctave === recentOctave) {
+                                return false;
+                            }
+                        }
+                    }
+                    return true;
+                });
             }
 
             if (availableForPosition.length === 0) {
@@ -290,7 +382,7 @@ export function generateConstrainedSequence(target, availableNotes) {
 
         const finalTargetCount = sequence.filter(note => isTargetNote(note)).length;
         if (placementSuccess && finalTargetCount === targetCount) {
-            console.log(`Sequence generated successfully in ${attempts} attempts`);
+            console.log(`Sequence generated successfully in ${attempts} attempts with ${targetCount} target notes`);
             return sequence;
         }
     }
@@ -313,16 +405,36 @@ export function generateFallbackSequence(target, availableNotes) {
         return noteWithoutOctave === targetNote;
     };
 
-    // Determine sequence length and target count based on mode
+    // Determine sequence length based on mode
     const isExtremeMode = currentMode === 'extreme';
-    const targetCount = isExtremeMode ? 6 : 4;
-    const nonTargetCount = isExtremeMode ? 25 : 11; // 32-6-1 or 16-4-1 (minus first note)
+    const sequenceLength = isExtremeMode ? 32 : 16;
+
+    // Determine target count with weighted distribution
+    // Normal mode: 3-5 with 4 weighted most heavily
+    // Extreme mode: 5-7 with 6 weighted most heavily
+    let targetCount;
+    if (isExtremeMode) {
+        // Extreme mode: 5-7 with 6 weighted most heavily (60% chance of 6, 20% each for 5 and 7)
+        const rand = Math.random();
+        if (rand < 0.2) targetCount = 5;
+        else if (rand < 0.8) targetCount = 6;
+        else targetCount = 7;
+    } else {
+        // Normal mode: 3-5 with 4 weighted most heavily (60% chance of 4, 20% each for 3 and 5)
+        const rand = Math.random();
+        if (rand < 0.2) targetCount = 3;
+        else if (rand < 0.8) targetCount = 4;
+        else targetCount = 5;
+    }
+
+    const nonTargetCount = sequenceLength - 1 - targetCount; // -1 for first note
 
     const nonTargetNotes = availableNotes.filter(note => !isTargetNote(note));
     const possibleTargets = availableNotes.filter(note => isTargetNote(note));
 
     let sequence = [];
 
+    // First note is always non-target
     sequence.push(nonTargetNotes[Math.floor(Math.random() * nonTargetNotes.length)]);
 
     let remainingNotes = [];
@@ -334,12 +446,105 @@ export function generateFallbackSequence(target, availableNotes) {
         remainingNotes.push(nonTargetNotes[Math.floor(Math.random() * nonTargetNotes.length)]);
     }
 
+    // Shuffle the remaining notes
     for (let i = remainingNotes.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [remainingNotes[i], remainingNotes[j]] = [remainingNotes[j], remainingNotes[i]];
     }
 
+    // For extreme mode, ensure the final target note is within the last 7 notes
+    if (isExtremeMode) {
+        // Find all target notes in the shuffled array
+        const targetIndices = [];
+        remainingNotes.forEach((note, index) => {
+            if (isTargetNote(note)) {
+                targetIndices.push(index);
+            }
+        });
+
+        // Ensure at least one target is in the last 7 positions
+        let hasTargetInLast7 = false;
+        for (const index of targetIndices) {
+            if (index >= remainingNotes.length - 7) {
+                hasTargetInLast7 = true;
+                break;
+            }
+        }
+
+        if (!hasTargetInLast7 && targetIndices.length > 0) {
+            // Move one target to a position in the last 7
+            const targetToMove = targetIndices[targetIndices.length - 1];
+            const newPosition = remainingNotes.length - Math.floor(Math.random() * 7) - 1;
+
+            // Swap the target with the note at the new position
+            const temp = remainingNotes[targetToMove];
+            remainingNotes[targetToMove] = remainingNotes[newPosition];
+            remainingNotes[newPosition] = temp;
+        }
+    }
+
+    // Fix any TN->non-TN->TN patterns in the shuffled notes
+    for (let i = 0; i < remainingNotes.length - 2; i++) {
+        if (isTargetNote(remainingNotes[i]) && !isTargetNote(remainingNotes[i + 1]) && isTargetNote(remainingNotes[i + 2])) {
+            // Find a non-target note to swap with
+            let swapIndex = -1;
+            for (let j = i + 3; j < remainingNotes.length; j++) {
+                if (!isTargetNote(remainingNotes[j])) {
+                    swapIndex = j;
+                    break;
+                }
+            }
+
+            if (swapIndex === -1) {
+                for (let j = 0; j < i; j++) {
+                    if (!isTargetNote(remainingNotes[j])) {
+                        swapIndex = j;
+                        break;
+                    }
+                }
+            }
+
+            if (swapIndex !== -1) {
+                // Swap the second target note with a non-target note
+                const temp = remainingNotes[i + 2];
+                remainingNotes[i + 2] = remainingNotes[swapIndex];
+                remainingNotes[swapIndex] = temp;
+            }
+        }
+    }
+
+    // Fix any consecutive target notes (TN->TN pattern, not allowed in any mode)
+    for (let i = 0; i < remainingNotes.length - 1; i++) {
+        if (isTargetNote(remainingNotes[i]) && isTargetNote(remainingNotes[i + 1])) {
+            // Find a non-target note to swap with
+            let swapIndex = -1;
+            for (let j = i + 2; j < remainingNotes.length; j++) {
+                if (!isTargetNote(remainingNotes[j])) {
+                    swapIndex = j;
+                    break;
+                }
+            }
+
+            if (swapIndex === -1) {
+                for (let j = 0; j < i; j++) {
+                    if (!isTargetNote(remainingNotes[j])) {
+                        swapIndex = j;
+                        break;
+                    }
+                }
+            }
+
+            if (swapIndex !== -1) {
+                // Swap the second target note with a non-target note
+                const temp = remainingNotes[i + 1];
+                remainingNotes[i + 1] = remainingNotes[swapIndex];
+                remainingNotes[swapIndex] = temp;
+            }
+        }
+    }
+
     sequence.push(...remainingNotes);
+    console.log(`Fallback sequence generated with ${targetCount} target notes`);
     return sequence;
 }
 
@@ -357,25 +562,74 @@ export function validateSequenceConstraints(sequence, target) {
         return noteWithoutOctave === targetNote;
     };
 
-    // Determine expected target count based on mode
+    // Determine valid target count range based on mode
     const isExtremeMode = currentMode === 'extreme';
-    const expectedTargetCount = isExtremeMode ? 6 : 4;
+    const minTargetCount = isExtremeMode ? 5 : 3;
+    const maxTargetCount = isExtremeMode ? 7 : 5;
 
     let violations = [];
 
+    // First note should not be a target note
     if (isTargetNote(sequence[0])) {
         violations.push('First note is target note');
     }
 
-    for (let i = 0; i < sequence.length - 1; i++) {
-        if (isTargetNote(sequence[i]) && isTargetNote(sequence[i + 1])) {
-            violations.push(`Consecutive targets at positions ${i + 1} and ${i + 2}`);
+    // Check for TN->non-TN->TN pattern (not allowed in any mode)
+    for (let i = 0; i < sequence.length - 2; i++) {
+        if (isTargetNote(sequence[i]) && !isTargetNote(sequence[i + 1]) && isTargetNote(sequence[i + 2])) {
+            violations.push(`TN->non-TN->TN pattern found at positions ${i + 1}, ${i + 2}, and ${i + 3}`);
         }
     }
 
+    // Check for consecutive target notes (TN->TN pattern, not allowed in any mode)
+    for (let i = 0; i < sequence.length - 1; i++) {
+        if (isTargetNote(sequence[i]) && isTargetNote(sequence[i + 1])) {
+            violations.push(`Consecutive target notes found at positions ${i + 1} and ${i + 2}`);
+        }
+    }
+
+    // Check target count is within valid range
     const targetCount = sequence.filter(note => isTargetNote(note)).length;
-    if (targetCount !== expectedTargetCount) {
-        violations.push(`Wrong target count: ${targetCount} (should be ${expectedTargetCount})`);
+    if (targetCount < minTargetCount || targetCount > maxTargetCount) {
+        violations.push(`Invalid target count: ${targetCount} (should be between ${minTargetCount} and ${maxTargetCount})`);
+    }
+
+    // For extreme mode, check additional constraints
+    if (isExtremeMode) {
+        // Check if final target note is within last 7 notes
+        const targetPositions = [];
+        sequence.forEach((note, index) => {
+            if (isTargetNote(note)) {
+                targetPositions.push(index);
+            }
+        });
+
+        if (targetPositions.length > 0) {
+            const lastTargetPosition = targetPositions[targetPositions.length - 1];
+            if (lastTargetPosition < sequence.length - 7) {
+                violations.push(`Final target note not within last 7 notes (position ${lastTargetPosition + 1} of ${sequence.length})`);
+            }
+        }
+
+        // Check for target notes with same octave/instrument within 5 notes of each other
+        for (let i = 0; i < sequence.length; i++) {
+            if (isTargetNote(sequence[i])) {
+                const [noteInstrument, noteWithOctave] = sequence[i].split('_');
+                const noteOctave = noteWithOctave.slice(-1);
+
+                // Check next 5 notes for same octave/instrument target
+                for (let j = i + 1; j < Math.min(i + 6, sequence.length); j++) {
+                    if (isTargetNote(sequence[j])) {
+                        const [nextInstrument, nextWithOctave] = sequence[j].split('_');
+                        const nextOctave = nextWithOctave.slice(-1);
+
+                        if (noteInstrument === nextInstrument && noteOctave === nextOctave) {
+                            violations.push(`Target notes with same octave/instrument within 5 notes (positions ${i + 1} and ${j + 1})`);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     if (violations.length > 0) {
