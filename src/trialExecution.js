@@ -244,21 +244,21 @@ export function generateConstrainedSequence(target, availableNotes) {
     const isExtremeMode = currentMode === 'extreme';
     const sequenceLength = isExtremeMode ? 32 : 16;
 
-    // Determine target count with weighted distribution
-    // Normal mode: 3-5 with 4 weighted most heavily
-    // Extreme mode: 5-7 with 6 weighted most heavily
+    // Determine target count with equal distribution
+    // Normal mode: 3-5 with equal probability (1/3 chance for each)
+    // Extreme mode: 5-7 with equal probability (1/3 chance for each)
     let targetCount;
     if (isExtremeMode) {
-        // Extreme mode: 5-7 with 6 weighted most heavily (60% chance of 6, 20% each for 5 and 7)
+        // Extreme mode: 5-7 with equal probability (1/3 chance for each)
         const rand = Math.random();
-        if (rand < 0.2) targetCount = 5;
-        else if (rand < 0.8) targetCount = 6;
+        if (rand < 1/3) targetCount = 5;
+        else if (rand < 2/3) targetCount = 6;
         else targetCount = 7;
     } else {
-        // Normal mode: 3-5 with 4 weighted most heavily (60% chance of 4, 20% each for 3 and 5)
+        // Normal mode: 3-5 with equal probability (1/3 chance for each)
         const rand = Math.random();
-        if (rand < 0.2) targetCount = 3;
-        else if (rand < 0.8) targetCount = 4;
+        if (rand < 1/3) targetCount = 3;
+        else if (rand < 2/3) targetCount = 4;
         else targetCount = 5;
     }
 
@@ -409,21 +409,21 @@ export function generateFallbackSequence(target, availableNotes) {
     const isExtremeMode = currentMode === 'extreme';
     const sequenceLength = isExtremeMode ? 32 : 16;
 
-    // Determine target count with weighted distribution
-    // Normal mode: 3-5 with 4 weighted most heavily
-    // Extreme mode: 5-7 with 6 weighted most heavily
+    // Determine target count with equal distribution
+    // Normal mode: 3-5 with equal probability (1/3 chance for each)
+    // Extreme mode: 5-7 with equal probability (1/3 chance for each)
     let targetCount;
     if (isExtremeMode) {
-        // Extreme mode: 5-7 with 6 weighted most heavily (60% chance of 6, 20% each for 5 and 7)
+        // Extreme mode: 5-7 with equal probability (1/3 chance for each)
         const rand = Math.random();
-        if (rand < 0.2) targetCount = 5;
-        else if (rand < 0.8) targetCount = 6;
+        if (rand < 1/3) targetCount = 5;
+        else if (rand < 2/3) targetCount = 6;
         else targetCount = 7;
     } else {
-        // Normal mode: 3-5 with 4 weighted most heavily (60% chance of 4, 20% each for 3 and 5)
+        // Normal mode: 3-5 with equal probability (1/3 chance for each)
         const rand = Math.random();
-        if (rand < 0.2) targetCount = 3;
-        else if (rand < 0.8) targetCount = 4;
+        if (rand < 1/3) targetCount = 3;
+        else if (rand < 2/3) targetCount = 4;
         else targetCount = 5;
     }
 
