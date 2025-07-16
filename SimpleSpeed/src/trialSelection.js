@@ -412,6 +412,7 @@ export function updateToggleDescription(toggleDescription) {
 // Toggle randomization
 export function toggleRandomization() {
     isRandomized = !isRandomized;
+    // Return the updated value
     return isRandomized;
 }
 
@@ -449,10 +450,11 @@ export function generateTrialOrder() {
     // Get the list of unique base notes
     const uniqueBaseNotes = Object.keys(notesByBaseNote);
 
+    // Define the chromatic order
+    const chromaticOrder = ['C', 'CSharp', 'D', 'DSharp', 'E', 'F', 'FSharp', 'G', 'GSharp', 'A', 'ASharp', 'B'];
+    
     // For sequential mode, sort the base notes in chromatic order
     if (!isRandomized) {
-        // Define the chromatic order
-        const chromaticOrder = ['C', 'CSharp', 'D', 'DSharp', 'E', 'F', 'FSharp', 'G', 'GSharp', 'A', 'ASharp', 'B'];
         uniqueBaseNotes.sort((a, b) => chromaticOrder.indexOf(a) - chromaticOrder.indexOf(b));
     } else {
         // For random mode, shuffle the unique base notes
@@ -475,11 +477,13 @@ export function generateTrialOrder() {
     if (currentMode === 'combined' || currentMode === 'multi-octave') {
         trialOrder = baseTrialOrder.slice(0, totalTrials);
     } else {
-        // Repeat the sequence to match the expected total trials
-        trialOrder = [];
-        while (trialOrder.length < totalTrials) {
-            trialOrder = [...trialOrder, ...baseTrialOrder];
-        }
+        // Create the final trial order by repeating the base trial order
+        // This ensures each note appears exactly once in the first set,
+        // and the second set is an exact repeat of the first set
+        const firstSet = baseTrialOrder.slice();
+        const secondSet = baseTrialOrder.slice();
+        trialOrder = [...firstSet, ...secondSet];
+        
         // Trim to exact totalTrials if needed
         trialOrder = trialOrder.slice(0, totalTrials);
     }

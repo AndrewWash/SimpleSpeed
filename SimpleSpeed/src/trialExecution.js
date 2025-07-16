@@ -722,7 +722,10 @@ export function playNextNote(trialOrder, getSelectedOctaves, activeNotes) {
         // Clear any existing feedback before playing the next note
         clearFeedback();
 
-        setTimeout(() => playNextNote(trialOrder, getSelectedOctaves, activeNotes), nextDelay);
+        // Store the parameters in a new timeout to ensure they're passed correctly
+        noteTimeout = setTimeout(() => {
+            playNextNote(trialOrder, getSelectedOctaves, activeNotes);
+        }, nextDelay);
     }, 1500);
 }
 

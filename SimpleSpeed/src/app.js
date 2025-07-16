@@ -55,6 +55,12 @@ randomizeToggle.addEventListener('click', function() {
     const isRandomized = TrialSelection.toggleRandomization();
     randomizeToggle.classList.toggle('active', isRandomized);
     TrialSelection.updateToggleDescription(toggleDescription);
+    
+    // Regenerate trial order when randomization setting changes
+    if (gameScreen.classList.contains('active')) {
+        trialOrder = TrialSelection.generateTrialOrder();
+        console.log(isRandomized ? 'Regenerated randomized trial order:' : 'Regenerated fixed trial order:', trialOrder);
+    }
 });
 
 // Extreme mode toggle functionality
