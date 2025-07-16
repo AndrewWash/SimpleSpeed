@@ -1,0 +1,41 @@
+<div class="instrument-selection-container">
+  <div class="instrument-selector" id="instrumentSelector">
+    <h3>Select Instrument</h3>
+    <div class="instrument-options">
+      <div *ngFor="let instrument of instruments" class="instrument-option" [class.unavailable]="!isInstrumentAvailable(instrument)">
+        <label>
+          <input type="checkbox" 
+                 class="instrument-checkbox" 
+                 [value]="instrument" 
+                 [checked]="selectedInstruments.includes(instrument)"
+                 [disabled]="!isInstrumentAvailable(instrument)"
+                 (change)="onInstrumentChange(instrument, $event)">
+          {{ instrument | titlecase }}
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="octave-selector" id="octaveSelector">
+    <h3>Select Octave</h3>
+    <div class="octave-options">
+      <div *ngFor="let octave of octaves" class="octave-option">
+        <label>
+          <input type="checkbox" 
+                 class="octave-checkbox" 
+                 [value]="octave" 
+                 [checked]="selectedOctaves.includes(octave)"
+                 (change)="onOctaveChange(octave, $event)">
+          Octave {{ octave }}
+        </label>
+      </div>
+    </div>
+    <div id="multiOctaveLabel" class="multi-octave-label" *ngIf="selectedOctaves.length > 1">
+      Multi-Octave Mode Enabled
+    </div>
+  </div>
+
+  <div class="loading-status" id="loadingStatus">
+    Loading audio files...
+  </div>
+</div>

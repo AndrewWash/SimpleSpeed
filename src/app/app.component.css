@@ -19,6 +19,81 @@ main {
   margin-bottom: 30px;
 }
 
+.grand-staff-demo {
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 30px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.grand-staff-demo h2 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+  gap: 20px;
+}
+
+.controls label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.controls input[type="checkbox"] {
+  margin-right: 8px;
+}
+
+.controls button {
+  background-color: #3498db;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.controls button:hover {
+  background-color: #2980b9;
+}
+
+.note-info {
+  margin-top: 20px;
+  padding: 10px;
+  background-color: #e8f4fc;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.instrument-selection-demo {
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 30px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.instrument-selection-demo h2 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.selection-info {
+  margin-top: 20px;
+  padding: 10px;
+  background-color: #e8f4fc;
+  border-radius: 4px;
+  text-align: center;
+}
+
 footer {
   text-align: center;
   color: #666;
