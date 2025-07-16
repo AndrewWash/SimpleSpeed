@@ -4,45 +4,72 @@
   </header>
   <main>
     <p>Welcome to the Absolute Pitch Trainer application!</p>
-    <p>This Angular application will integrate various game components for pitch training.</p>
+    <p>Select a game mode to begin your musical training journey.</p>
 
-    <div class="grand-staff-demo">
-      <h2>Grand Staff Component Demo</h2>
-
-      <div class="controls">
-        <label>
-          <input type="checkbox" [(ngModel)]="showNoteNames" (change)="toggleNoteNames()">
-          Show Note Names
-        </label>
-
-        <button (click)="resetStaff()">Reset</button>
-      </div>
-
-      <app-grand-staff 
-        [showNoteNames]="showNoteNames"
-        (noteSelected)="onNoteSelected($event)"
-        (noteClicked)="onNoteClicked($event)">
-      </app-grand-staff>
-
-      <div *ngIf="selectedNote" class="note-info">
-        <p>Selected Note: {{ selectedNote.note }}{{ selectedNote.octave }}</p>
-      </div>
+    <!-- Game Selection Component - Main Hub -->
+    <div class="game-hub-section">
+      <app-game-selection
+        (gameSelected)="onGameSelected($event)">
+      </app-game-selection>
     </div>
 
-    <div class="instrument-selection-demo">
-      <h2>Instrument Selection Component Demo</h2>
+    <!-- Only show the selected game content when a game is selected -->
+    <div *ngIf="selectedGame" class="selected-game-content">
+      <ng-container [ngSwitch]="selectedGame">
+        <!-- SimpleSpeed Game -->
+        <app-simple-speed *ngSwitchCase="'simple-speed'"></app-simple-speed>
+        
+        <!-- Default content for other games -->
+        <ng-container *ngSwitchDefault>
+          <h2>{{ selectedGame }} Content</h2>
+          <p>This is where the selected game content will be displayed.</p>
+          <button (click)="backToGameSelection()">Back to Game Selection</button>
+        </ng-container>
+      </ng-container>
+    </div>
 
-      <app-instrument-selection
-        (instrumentSelected)="onInstrumentSelected($event)"
-        (octaveSelected)="onOctaveSelected($event)">
-      </app-instrument-selection>
+    <!-- Component Demos (hidden when a game is selected) -->
+    <div *ngIf="!selectedGame" class="component-demos">
+      <h2>Component Demos</h2>
+      
+      <div class="grand-staff-demo">
+        <h3>Grand Staff Component Demo</h3>
 
-      <div *ngIf="selectedInstruments && selectedInstruments.length > 0" class="selection-info">
-        <p>Selected Instruments: {{ selectedInstruments.join(', ') }}</p>
+        <div class="controls">
+          <label>
+            <input type="checkbox" [(ngModel)]="showNoteNames" (change)="toggleNoteNames()">
+            Show Note Names
+          </label>
+
+          <button (click)="resetStaff()">Reset</button>
+        </div>
+
+        <app-grand-staff 
+          [showNoteNames]="showNoteNames"
+          (noteSelected)="onNoteSelected($event)"
+          (noteClicked)="onNoteClicked($event)">
+        </app-grand-staff>
+
+        <div *ngIf="selectedNote" class="note-info">
+          <p>Selected Note: {{ selectedNote.note }}{{ selectedNote.octave }}</p>
+        </div>
       </div>
 
-      <div *ngIf="selectedOctaves && selectedOctaves.length > 0" class="selection-info">
-        <p>Selected Octaves: {{ selectedOctaves.join(', ') }}</p>
+      <div class="instrument-selection-demo">
+        <h3>Instrument Selection Component Demo</h3>
+
+        <app-instrument-selection
+          (instrumentSelected)="onInstrumentSelected($event)"
+          (octaveSelected)="onOctaveSelected($event)">
+        </app-instrument-selection>
+
+        <div *ngIf="selectedInstruments && selectedInstruments.length > 0" class="selection-info">
+          <p>Selected Instruments: {{ selectedInstruments.join(', ') }}</p>
+        </div>
+
+        <div *ngIf="selectedOctaves && selectedOctaves.length > 0" class="selection-info">
+          <p>Selected Octaves: {{ selectedOctaves.join(', ') }}</p>
+        </div>
       </div>
     </div>
   </main>

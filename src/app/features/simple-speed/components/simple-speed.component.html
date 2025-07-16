@@ -1,0 +1,142 @@
+<div class="container">
+  <!-- Mode Selection Screen -->
+  <div class="mode-selection-screen" *ngIf="showModeSelection">
+    <h1>Simple Speed - Absolute Pitch Trainer</h1>
+    <p class="subtitle">Multi-instrument, multi-octave pitch recognition training</p>
+    
+    <div class="loading-status" [ngClass]="loadingStatus" *ngIf="loadingStatus !== 'loaded'">
+      <ng-container *ngIf="loadingStatus === 'loading'">
+        🎵 Loading audio files...
+      </ng-container>
+      <ng-container *ngIf="loadingStatus === 'error'">
+        ❌ Error loading audio files. Please try again.
+      </ng-container>
+    </div>
+
+    <!-- Instrument and Octave Selection -->
+    <app-instrument-selection 
+      *ngIf="loadingStatus === 'loaded'"
+      (instrumentSelected)="onInstrumentSelected($event)"
+      (octaveSelected)="onOctaveSelected($event)">
+    </app-instrument-selection>
+
+    <!-- Extreme Mode Selector -->
+    <div class="extreme-mode-selector" *ngIf="loadingStatus === 'loaded'">
+      <h3>🔥 Extreme Mode</h3>
+      <p class="extreme-mode-subtext">32 notes with 6 targets (instead of 16 notes with 4 targets)</p>
+      <div class="toggle-container">
+        <span>Normal</span>
+        <div class="toggle-switch" [ngClass]="{'active': isExtremeMode}" (click)="toggleExtremeMode()">
+          <div class="slider"></div>
+        </div>
+        <span>Extreme</span>
+      </div>
+      <p class="extreme-mode-subtext">Remove 500ms delay between notes</p>
+      <div class="toggle-container">
+        <span>With Delay</span>
+        <div class="toggle-switch" [ngClass]="{'active': isNoDelayMode}" (click)="toggleNoDelay()">
+          <div class="slider"></div>
+        </div>
+        <span>No Delay</span>
+      </div>
+    </div>
+
+    <div class="mode-grid" *ngIf="loadingStatus === 'loaded' && selectedOctaves.length > 0">
+      <div class="mode-card available" (click)="startMode('naturals')">
+        <div class="mode-icon">🎹</div>
+        <div class="mode-title">Natural Notes</div>
+        <div class="mode-description">Train with the 7 natural notes of the C major scale</div>
+        <div class="mode-details">14 trials • C, D, E, F, G, A, B</div>
+      </div>
+
+      <div class="mode-card available" (click)="startMode('chromatic')">
+        <div class="mode-icon">♯</div>
+        <div class="mode-title">Complete Chromatic</div>
+        <div class="mode-description">Full chromatic scale training with all 12 semitones</div>
+        <div class="mode-details">24 trials • All notes including sharps</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div class="game-screen" *ngIf="showGameScreen">
+    <button class="back-to-modes" (click)="backToModeSelection()">← Back to Modes</button>
+    <button class="cancel-trial" *ngIf="isSequencePlaying" (click)="cancelTrial()">✕ Cancel Trial</button>
+
+    <div class="game-header">
+      <h1>Simple Speed Training 
+        <span class="mode-badge" [ngClass]="currentMode">
+          {{ currentMode === 'naturals' ? 'NATURALS' : 
+             currentMode === 'chromatic' ? 'CHROMATIC' : 
+             currentMode === 'extreme' ? 'EXTREME MODE' : currentMode.toUpperCase() }}
+          ({{ selectedInstruments.join(', ').toUpperCase() }} {{ selectedOctaves.join(',') }})
+        </span>
+      </h1>
+      <p class="subtitle">Respond when you hear the target note!</p>
+    </div>
+
+    <div class="randomize-option">
+      <div class="toggle-label">Trial Order</div>
+      <div class="toggle-container">
+        <span>Fixed Order</span>
+        <div class="toggle-switch" [ngClass]="{'active': isRandomized}" (click)="toggleRandomization()">
+          <div class="slider"></div>
+        </div>
+        <span>Randomized</span>
+      </div>
+      <div class="toggle-description"></div>
+    </div>
+
+    <div class="phase-indicator">
+      {{ currentTrial > 0 ? 'Trial ' + currentTrial + ' of ' + totalTrials : 'Ready to start - ' + totalTrials + ' trials ahead' }}
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-number">{{ currentTrial }}</div>
+        <div class="stat-label">Trial</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">{{ correctHits }}</div>
+        <div class="stat-label">Correct Hits</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">{{ getAccuracyPercentage() }}%</div>
+        <div class="stat-label">Accuracy</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number">{{ getAverageReactionTime() }}ms</div>
+        <div class="stat-label">Avg Reaction Time</div>
+      </div>
+    </div>
+
+    <div class="target-note">
+      {{ getDisplayNote() }}
+    </div>
+
+    <!-- Fixed Feedback Container -->
+    <div class="feedback-container">
+      <div class="feedback empty"></div>
+    </div>
+
+    <div class="controls">
+      <button class="start-btn" *ngIf="!isSequencePlaying" (click)="startTraining()">
+        Start Training ({{ totalTrials }} trials)
+      </button>
+    </div>
+
+    <!-- Mobile Response Button -->
+    <button class="response-button" *ngIf="isSequencePlaying" (click)="handleResponse()">
+      TAP WHEN YOU HEAR TARGET
+    </button>
+
+    <!-- Input Methods -->
+    <div class="input-methods" *ngIf="isSequencePlaying">
+      <div class="input-method-label">Input Methods:</div>
+      <div class="input-method">
+        <div class="key-indicator">Space</div>
+        <div class="key-description">Press when you hear the target note</div>
+      </div>
+    </div>
+  </div>
+</div>

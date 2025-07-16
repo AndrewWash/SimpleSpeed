@@ -19,6 +19,52 @@ main {
   margin-bottom: 30px;
 }
 
+/* Game Hub Section */
+.game-hub-section {
+  margin-bottom: 40px;
+}
+
+/* Selected Game Content */
+.selected-game-content {
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  padding: 30px;
+  margin-top: 30px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  text-align: center;
+}
+
+.selected-game-content h2 {
+  color: #2c3e50;
+  margin-bottom: 20px;
+}
+
+.selected-game-content button {
+  background-color: #3498db;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  margin-top: 20px;
+}
+
+.selected-game-content button:hover {
+  background-color: #2980b9;
+}
+
+/* Component Demos Section */
+.component-demos {
+  margin-top: 40px;
+}
+
+.component-demos h2 {
+  color: #2c3e50;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
 .grand-staff-demo {
   background-color: #f9f9f9;
   border-radius: 8px;

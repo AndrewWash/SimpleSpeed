@@ -1,0 +1,529 @@
+/* Container styles */
+:host {
+  display: block;
+}
+
+.container {
+  background-color: white;
+  padding: 30px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+h1 {
+  color: #333;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #666;
+  margin-bottom: 30px;
+}
+
+/* Mode Selection Screen */
+.mode-selection-screen {
+  display: block;
+}
+
+.loading-status {
+  text-align: center;
+  margin: 30px 0;
+  padding: 20px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+.loading-status.loading {
+  background-color: #e3f2fd;
+  color: #1565c0;
+  border: 2px solid #90caf9;
+}
+
+.loading-status.error {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 2px solid #f5c6cb;
+}
+
+.loading-status.loaded {
+  background-color: #d4edda;
+  color: #155724;
+  border: 2px solid #c3e6cb;
+}
+
+/* Instrument Selector */
+.instrument-selector {
+  margin: 30px 0;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 10px;
+  border: 2px solid #e9ecef;
+}
+
+.instrument-selector h3 {
+  text-align: center;
+  margin-bottom: 15px;
+  color: #495057;
+}
+
+.instrument-checkboxes {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.instrument-checkboxes label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.instrument-checkboxes label:hover {
+  border-color: #aaa;
+}
+
+.instrument-checkboxes input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+
+.instrument-checkboxes span {
+  font-size: 16px;
+}
+
+.instrument-checkboxes label.unavailable,
+.instrument-checkboxes span.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Octave Selector */
+.octave-selector {
+  margin: 30px 0;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 10px;
+  border: 2px solid #e9ecef;
+}
+
+.octave-selector h3 {
+  text-align: center;
+  margin-bottom: 10px;
+  color: #495057;
+}
+
+.octave-subtext {
+  text-align: center;
+  color: #6c757d;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.octave-checkboxes {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.octave-checkboxes label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.octave-checkboxes label:hover {
+  border-color: #aaa;
+}
+
+.octave-checkboxes input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+
+/* Extreme Mode Selector */
+.extreme-mode-selector {
+  margin: 30px 0;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 10px;
+  border: 2px solid #e9ecef;
+}
+
+.extreme-mode-selector h3 {
+  text-align: center;
+  margin-bottom: 10px;
+  color: #495057;
+}
+
+.extreme-mode-subtext {
+  text-align: center;
+  color: #6c757d;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.toggle-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin: 15px 0;
+}
+
+.toggle-switch {
+  width: 60px;
+  height: 30px;
+  background-color: #e9ecef;
+  border-radius: 15px;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.toggle-switch .slider {
+  width: 26px;
+  height: 26px;
+  background-color: white;
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: left 0.3s;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.toggle-switch.active {
+  background-color: #007bff;
+}
+
+.toggle-switch.active .slider {
+  left: 32px;
+}
+
+/* Mode Grid */
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  margin: 30px 0;
+}
+
+.mode-card {
+  padding: 25px;
+  border-radius: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid #e9ecef;
+  background-color: #f8f9fa;
+}
+
+.mode-card.available {
+  border-color: #007bff;
+  background-color: #e3f2fd;
+}
+
+.mode-card.available:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.mode-card.unavailable {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.mode-icon {
+  font-size: 36px;
+  margin-bottom: 15px;
+}
+
+.mode-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #343a40;
+}
+
+.mode-description {
+  color: #6c757d;
+  margin-bottom: 15px;
+}
+
+.mode-details {
+  font-size: 14px;
+  color: #495057;
+  font-style: italic;
+}
+
+/* Game Screen */
+.game-screen {
+  position: relative;
+}
+
+.back-to-modes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 8px 15px;
+  background-color: #f8f9fa;
+  border: 2px solid #e9ecef;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #495057;
+}
+
+.back-to-modes:hover {
+  background-color: #e9ecef;
+}
+
+.cancel-trial {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 8px 15px;
+  background-color: #f8d7da;
+  border: 2px solid #f5c6cb;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #721c24;
+}
+
+.cancel-trial:hover {
+  background-color: #f5c6cb;
+}
+
+.game-header {
+  margin-top: 40px;
+  text-align: center;
+}
+
+.mode-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 14px;
+  font-weight: bold;
+  color: white;
+}
+
+.mode-badge.naturals {
+  background-color: #28a745;
+}
+
+.mode-badge.chromatic {
+  background-color: #6f42c1;
+}
+
+.mode-badge.extreme {
+  background-color: #dc3545;
+}
+
+.randomize-option {
+  margin: 30px 0;
+  text-align: center;
+}
+
+.toggle-label {
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #495057;
+}
+
+.toggle-description {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #6c757d;
+}
+
+.phase-indicator {
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+  margin: 20px 0;
+  color: #343a40;
+}
+
+.stats {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin: 30px 0;
+  flex-wrap: wrap;
+}
+
+.stat-box {
+  width: 120px;
+  padding: 15px;
+  border-radius: 10px;
+  text-align: center;
+  background-color: #f8f9fa;
+  border: 2px solid #e9ecef;
+}
+
+.stat-number {
+  font-size: 24px;
+  font-weight: bold;
+  color: #343a40;
+  margin-bottom: 5px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #6c757d;
+}
+
+.target-note {
+  text-align: center;
+  font-size: 36px;
+  font-weight: bold;
+  margin: 30px 0;
+  color: #007bff;
+  height: 50px;
+}
+
+.feedback-container {
+  height: 80px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 20px 0;
+}
+
+.feedback {
+  padding: 15px 30px;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.feedback.empty {
+  display: none;
+}
+
+.feedback.correct {
+  background-color: #d4edda;
+  color: #155724;
+  border: 2px solid #c3e6cb;
+}
+
+.feedback.incorrect {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 2px solid #f5c6cb;
+}
+
+.controls {
+  text-align: center;
+  margin: 30px 0;
+}
+
+.start-btn {
+  padding: 12px 25px;
+  font-size: 18px;
+  font-weight: bold;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.start-btn:hover {
+  background-color: #0069d9;
+}
+
+.response-button {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 20px;
+  font-size: 18px;
+  font-weight: bold;
+  background-color: #28a745;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.response-button:hover {
+  background-color: #218838;
+}
+
+.input-methods {
+  margin: 30px 0;
+  padding: 20px;
+  background-color: #f8f9fa;
+  border-radius: 10px;
+  border: 2px solid #e9ecef;
+  text-align: center;
+}
+
+.input-method-label {
+  font-weight: bold;
+  margin-bottom: 15px;
+  color: #495057;
+}
+
+.input-method {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin: 10px 0;
+}
+
+.key-indicator {
+  padding: 5px 10px;
+  background-color: #e9ecef;
+  border-radius: 5px;
+  font-family: monospace;
+  font-weight: bold;
+}
+
+.key-description {
+  color: #6c757d;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .container {
+    padding: 15px;
+  }
+  
+  .stats {
+    gap: 10px;
+  }
+  
+  .stat-box {
+    width: 100px;
+    padding: 10px;
+  }
+  
+  .mode-grid {
+    grid-template-columns: 1fr;
+  }
+}

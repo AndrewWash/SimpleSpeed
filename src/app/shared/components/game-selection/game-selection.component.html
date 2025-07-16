@@ -1,0 +1,25 @@
+<div class="game-selection-container">
+  <h2>Select a Game Mode</h2>
+  
+  <div class="game-grid">
+    <div 
+      *ngFor="let game of gameModes" 
+      class="game-card" 
+      [class.disabled]="!game.available"
+      (click)="selectGame(game.id)">
+      
+      <div class="game-icon">
+        <i class="fas" [ngClass]="game.iconClass"></i>
+      </div>
+      
+      <div class="game-info">
+        <h3 class="game-title">{{ game.name }}</h3>
+        <p class="game-description">{{ game.description }}</p>
+      </div>
+      
+      <div class="game-status" *ngIf="!game.available">
+        <span class="coming-soon-badge">Coming Soon</span>
+      </div>
+    </div>
+  </div>
+</div>
