@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interval Note Identifier - Absolute Pitch Trainer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="container">
+    <!-- Mode Selection Screen -->
+    <div class="mode-selection-screen" id="modeSelectionScreen">
+        <h1>Interval Note Identifier - Absolute Pitch Trainer</h1>
+        <p class="subtitle">Identify melodic and harmonic intervals</p>
+        <div class="loading-status loading" id="loadingStatus">
+            🎵 Loading audio files...
+        </div>
+
+        <!-- Instrument Selector -->
+        <div class="instrument-selector" id="instrumentSelector">
+            <h3>🎼 Select Instruments</h3>
+            <div class="instrument-checkboxes" id="instrumentCheckboxes">
+                <label>
+                    <input type="checkbox" value="piano" class="instrument-checkbox" checked> <span>🎹 Piano</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="guitar" class="instrument-checkbox"> <span>🎸 Guitar</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="sax" class="instrument-checkbox"> <span>🎷 Saxophone</span>
+                </label>
+            </div>
+            <div id="multiInstrumentLabel"></div>
+        </div>
+
+        <!-- Octave Selector -->
+        <div class="octave-selector" id="octaveSelector">
+            <h3>🔢 Select Octaves</h3>
+            <p class="octave-subtext">Train across multiple octaves for advanced pitch recognition</p>
+            <div class="octave-checkboxes">
+                <label>
+                    <input type="checkbox" value="2" class="octave-checkbox"><span>Octave 2</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="3" class="octave-checkbox" checked> <span>Octave 3</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="4" class="octave-checkbox"> <span>Octave 4</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="5" class="octave-checkbox"> <span>Octave 5 (piano only)</span>
+                </label>
+            </div>
+            <div id="multiOctaveLabel"></div>
+        </div>
+
+        <!-- Interval Selector -->
+        <div class="interval-selector" id="intervalSelector">
+            <h3>🎵 Select Intervals</h3>
+            <p class="interval-subtext">Choose which intervals to include in the training</p>
+            <div class="interval-checkboxes">
+                <label>
+                    <input type="checkbox" value="M2" class="interval-checkbox" checked> <span>Major 2nd</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="m2" class="interval-checkbox"> <span>Minor 2nd</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="M3" class="interval-checkbox"> <span>Major 3rd</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="m3" class="interval-checkbox"> <span>Minor 3rd</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="P4" class="interval-checkbox"> <span>Perfect 4th</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="P5" class="interval-checkbox"> <span>Perfect 5th</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="M6" class="interval-checkbox"> <span>Major 6th</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="m6" class="interval-checkbox"> <span>Minor 6th</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="M7" class="interval-checkbox"> <span>Major 7th</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="m7" class="interval-checkbox"> <span>Minor 7th</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="P8" class="interval-checkbox"> <span>Octave</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Interval Mode Selector -->
+        <div class="interval-mode-selector" id="intervalModeSelector">
+            <h3>🔄 Interval Mode</h3>
+            <div class="toggle-container">
+                <span>Melodic</span>
+                <div class="toggle-switch" id="intervalModeToggle">
+                    <div class="slider"></div>
+                </div>
+                <span>Harmonic</span>
+            </div>
+            <p class="mode-description" id="modeDescription">
+                Melodic Mode: Notes are played one after another (1500ms per note with 500ms delay)
+            </p>
+        </div>
+
+        <!-- Round Settings -->
+        <div class="round-settings" id="roundSettings">
+            <h3>🔄 Round Settings</h3>
+            <div class="round-count">
+                <label for="roundCount">Number of Rounds:</label>
+                <input type="number" id="roundCount" min="1" max="100" value="20">
+            </div>
+            <div class="endless-mode">
+                <label>
+                    <input type="checkbox" id="endlessMode"> <span>Endless Mode</span>
+                </label>
+            </div>
+        </div>
+
+        <button class="start-btn" id="startBtn">Start Training</button>
+    </div>
+
+    <!-- Game Screen -->
+    <div class="game-screen" id="gameScreen">
+        <button class="back-to-modes" id="backToModes">← Back to Settings</button>
+        <button class="replay-interval" id="replayInterval">🔄 Replay Interval</button>
+
+        <div class="game-header">
+            <h1>Interval Identifier <span class="mode-badge" id="modeBadge">MELODIC</span></h1>
+            <p class="subtitle">Listen to the interval and identify the notes on the grand staff</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-number" id="roundCount">0</div>
+                <div class="stat-label">Round</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="correctCount">0</div>
+                <div class="stat-label">Correct</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="accuracy">0%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+        </div>
+
+        <!-- Grand Staff Display -->
+        <div class="grand-staff" id="grandStaff">
+            <!-- Grand staff will be rendered here using JavaScript -->
+        </div>
+
+        <!-- Note Name Toggle -->
+        <div class="note-names-toggle">
+            <label>
+                <input type="checkbox" id="showNoteNames"> <span>Show Note Names</span>
+            </label>
+        </div>
+
+        <div class="controls">
+            <button class="submit-btn" id="submitBtn">Submit Answer</button>
+            <button class="next-btn" id="nextBtn" style="display: none;">Next Interval</button>
+        </div>
+    </div>
+</div>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>

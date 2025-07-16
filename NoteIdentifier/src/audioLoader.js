@@ -21,8 +21,8 @@ function loadAudioFiles() {
                 const isSharp = note.includes('Sharp');
                 audioFiles[instrument][octave][note].isSharp = isSharp;
 
-                // Create the file path - all notes are now in the same directory for the octave
-                const path = `../sounds/${instrument}/${octave}/${note}.wav`;
+                // Create the file path - updated to point to the new sounds location
+                const path = `../../../sounds/${instrument}/${octave}/${note}.wav`;
 
                 // Create a promise for loading this audio file
                 const loadPromise = new Promise((resolve, reject) => {

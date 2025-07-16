@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interval Flashcards - Absolute Pitch Trainer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="container">
+    <!-- Mode Selection Screen -->
+    <div class="mode-selection-screen" id="modeSelectionScreen">
+        <h1>Interval Flashcards - Absolute Pitch Trainer</h1>
+        <p class="subtitle">Practice recognizing intervals with flashcards</p>
+        <div class="loading-status loading" id="loadingStatus">
+            🎵 Loading audio files...
+        </div>
+
+        <!-- Instrument Selector -->
+        <div class="instrument-selector" id="instrumentSelector">
+            <h3>🎼 Select Instrument</h3>
+            <div class="instrument-checkboxes" id="instrumentCheckboxes">
+                <label>
+                    <input type="checkbox" value="piano" class="instrument-checkbox" checked> <span>🎹 Piano</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="guitar" class="instrument-checkbox"> <span>🎸 Guitar</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="sax" class="instrument-checkbox"> <span>🎷 Saxophone</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Octave Selector -->
+        <div class="octave-selector" id="octaveSelector">
+            <h3>🔢 Select Octaves</h3>
+            <p class="octave-subtext">Choose which octaves to include</p>
+            <div class="octave-checkboxes">
+                <label>
+                    <input type="checkbox" value="2" class="octave-checkbox"><span>Octave 2</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="3" class="octave-checkbox" checked> <span>Octave 3</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="4" class="octave-checkbox"> <span>Octave 4</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="5" class="octave-checkbox"> <span>Octave 5 (piano only)</span>
+                </label>
+            </div>
+            <div id="multiOctaveLabel"></div>
+        </div>
+
+        <!-- Interval Selector -->
+        <div class="interval-selector" id="intervalSelector">
+            <h3>🎵 Select Intervals</h3>
+            <p class="interval-subtext">Choose which intervals to include in the flashcards</p>
+            <div class="interval-checkboxes">
+                <label>
+                    <input type="checkbox" value="M2" class="interval-checkbox" checked> <span>Major 2nd</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="m2" class="interval-checkbox"> <span>Minor 2nd</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="M3" class="interval-checkbox"> <span>Major 3rd</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="m3" class="interval-checkbox"> <span>Minor 3rd</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="P4" class="interval-checkbox"> <span>Perfect 4th</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="P5" class="interval-checkbox"> <span>Perfect 5th</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="M6" class="interval-checkbox"> <span>Major 6th</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="m6" class="interval-checkbox"> <span>Minor 6th</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="M7" class="interval-checkbox"> <span>Major 7th</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="m7" class="interval-checkbox"> <span>Minor 7th</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="P8" class="interval-checkbox"> <span>Octave</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Interval Mode Selector -->
+        <div class="interval-mode-selector" id="intervalModeSelector">
+            <h3>🔄 Interval Mode</h3>
+            <div class="toggle-container">
+                <span>Melodic</span>
+                <div class="toggle-switch" id="intervalModeToggle">
+                    <div class="slider"></div>
+                </div>
+                <span>Harmonic</span>
+            </div>
+            <p class="mode-description" id="modeDescription">
+                Melodic Mode: Notes are played one after another (1500ms per note with 500ms delay)
+            </p>
+        </div>
+
+        <!-- Flashcard Settings -->
+        <div class="flashcard-settings" id="flashcardSettings">
+            <h3>🔄 Flashcard Settings</h3>
+            <div class="setting">
+                <label for="cardCount">Number of Flashcards:</label>
+                <input type="number" id="cardCount" min="1" max="100" value="20">
+            </div>
+            <div class="setting">
+                <label>
+                    <input type="checkbox" id="showAnswerFirst"> <span>Show Answer First</span>
+                </label>
+            </div>
+            <div class="setting">
+                <label>
+                    <input type="checkbox" id="autoPlay"> <span>Auto-Play Intervals</span>
+                </label>
+            </div>
+        </div>
+
+        <button class="start-btn" id="startBtn">Start Flashcards</button>
+    </div>
+
+    <!-- Flashcard Screen -->
+    <div class="flashcard-screen" id="flashcardScreen">
+        <button class="back-to-modes" id="backToModes">← Back to Settings</button>
+
+        <div class="flashcard-header">
+            <h1>Interval Flashcards <span class="mode-badge" id="modeBadge">MELODIC</span></h1>
+            <p class="subtitle">Learn to recognize intervals by sight and sound</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-number" id="cardCount">0</div>
+                <div class="stat-label">Card</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" id="remainingCount">0</div>
+                <div class="stat-label">Remaining</div>
+            </div>
+        </div>
+
+        <!-- Flashcard Display -->
+        <div class="flashcard" id="flashcard">
+            <div class="flashcard-front" id="flashcardFront">
+                <div class="interval-name" id="intervalName">Major 2nd</div>
+                <div class="interval-notes" id="intervalNotes">C - D</div>
+                <div class="interval-semitones" id="intervalSemitones">2 semitones</div>
+            </div>
+            <div class="flashcard-back" id="flashcardBack">
+                <!-- Grand Staff Display -->
+                <div class="grand-staff" id="grandStaff">
+                    <!-- Grand staff will be rendered here using JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="play-btn" id="playBtn">🔊 Play Interval</button>
+            <button class="flip-btn" id="flipBtn">↻ Flip Card</button>
+            <button class="next-btn" id="nextBtn">Next Card →</button>
+        </div>
+    </div>
+</div>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>

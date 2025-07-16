@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Note Player - Absolute Pitch Trainer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="container">
+    <!-- Mode Selection Screen -->
+    <div class="mode-selection-screen" id="modeSelectionScreen">
+        <h1>Simple Note Player - Absolute Pitch Trainer</h1>
+        <p class="subtitle">Click on the grand staff to hear notes</p>
+        <div class="loading-status loading" id="loadingStatus">
+            🎵 Loading audio files...
+        </div>
+
+        <!-- Instrument Selector -->
+        <div class="instrument-selector" id="instrumentSelector">
+            <h3>🎼 Select Instrument</h3>
+            <div class="instrument-checkboxes" id="instrumentCheckboxes">
+                <label>
+                    <input type="checkbox" value="piano" class="instrument-checkbox" checked> <span>🎹 Piano</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="guitar" class="instrument-checkbox"> <span>🎸 Guitar</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="sax" class="instrument-checkbox"> <span>🎷 Saxophone</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Octave Selector -->
+        <div class="octave-selector" id="octaveSelector">
+            <h3>🔢 Select Octaves</h3>
+            <p class="octave-subtext">Choose which octaves to include</p>
+            <div class="octave-checkboxes">
+                <label>
+                    <input type="checkbox" value="2" class="octave-checkbox"><span>Octave 2</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="3" class="octave-checkbox" checked> <span>Octave 3</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="4" class="octave-checkbox"> <span>Octave 4</span>
+                </label>
+                <label>
+                    <input type="checkbox" value="5" class="octave-checkbox"> <span>Octave 5 (piano only)</span>
+                </label>
+            </div>
+            <div id="multiOctaveLabel"></div>
+        </div>
+
+        <button class="start-btn" id="startBtn">Start Note Player</button>
+    </div>
+
+    <!-- Player Screen -->
+    <div class="player-screen" id="playerScreen">
+        <button class="back-to-modes" id="backToModes">← Back to Settings</button>
+
+        <div class="player-header">
+            <h1>Simple Note Player <span class="mode-badge" id="modeBadge">PIANO</span></h1>
+            <p class="subtitle">Click on the grand staff to hear the corresponding note</p>
+        </div>
+
+        <!-- Instrument Quick Selector -->
+        <div class="quick-instrument-selector" id="quickInstrumentSelector">
+            <h3>Change Instrument:</h3>
+            <div class="instrument-buttons">
+                <button class="instrument-btn" data-instrument="piano">🎹 Piano</button>
+                <button class="instrument-btn" data-instrument="guitar">🎸 Guitar</button>
+                <button class="instrument-btn" data-instrument="sax">🎷 Saxophone</button>
+            </div>
+        </div>
+
+        <!-- Grand Staff Display -->
+        <div class="grand-staff" id="grandStaff">
+            <!-- Grand staff will be rendered here using JavaScript -->
+        </div>
+
+        <!-- Note Name Toggle -->
+        <div class="note-names-toggle">
+            <label>
+                <input type="checkbox" id="showNoteNames"> <span>Show Note Names</span>
+            </label>
+        </div>
+
+        <!-- Last Played Note -->
+        <div class="last-played-note" id="lastPlayedNote">
+            Click on the staff to play a note
+        </div>
+    </div>
+</div>
+
+<script src="app.js" type="module"></script>
+</body>
+</html>
