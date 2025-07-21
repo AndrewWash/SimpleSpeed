@@ -85,4 +85,23 @@ export class DoubleGrandStaffComponent implements OnInit {
       staffArray[staffIndex].showCorrectNote(noteInfo);
     }
   }
+  
+  /**
+   * Shows a user note on the appropriate staff
+   * @param noteInfo The note information
+   * @param noteIndex The index of the note (0 for first, 1 for second)
+   */
+  showUserNote(noteInfo: any, noteIndex: number): void {
+    if (!noteInfo) return;
+    
+    // Determine which staff should show the note based on the octave
+    const octaveNum = parseInt(noteInfo.octave);
+    const staffIndex = octaveNum >= 4 ? 0 : 1; // 0 for treble, 1 for bass
+    
+    const staffArray = this.grandStaffs.toArray();
+    if (staffArray.length > staffIndex) {
+      // Show the note on the appropriate staff
+      staffArray[staffIndex].showUserNote(noteInfo, noteIndex);
+    }
+  }
 }

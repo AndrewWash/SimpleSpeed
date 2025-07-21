@@ -41,6 +41,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   private canvasContext!: CanvasRenderingContext2D;
   private hoveredNote: any = null;
   private selectedNote: any = null;
+  private userNotes: any[] = [null, null]; // Array to store user notes [firstNote, secondNote]
 
   // Note positions on the grand staff (relative to the middle line of the treble clef)
   private readonly notePositions: { [key: string]: number } = {
@@ -118,7 +119,16 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
       this.drawNote(this.hoveredNote, true);
     }
 
-    // Draw selected note if any
+    // Draw user notes if any
+    for (let i = 0; i < this.userNotes.length; i++) {
+      if (this.userNotes[i]) {
+        // Use different colors for first and second note
+        const noteColor = i === 0 ? '#3498db' : '#9b59b6'; // Blue for first, Purple for second
+        this.drawNote(this.userNotes[i], false, true, noteColor);
+      }
+    }
+
+    // Draw selected note if any (for backward compatibility)
     if (this.selectedNote) {
       this.drawNote(this.selectedNote, false, true);
     }
@@ -205,7 +215,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   //   }
   }
   // Draw a note on the staff
-  private drawNote(noteInfo: any, isHovered = false, isSelected = false): void {
+  private drawNote(noteInfo: any, isHovered = false, isSelected = false, customColor?: string): void {
     const { note, octave, isSharp } = noteInfo;
     const noteKey = `${note}${octave}`;
 
@@ -291,7 +301,10 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
 
     // Determine note color
     let fillColor = '#000000';
-    if (isHovered) {
+    if (customColor) {
+      // Use custom color if provided
+      fillColor = customColor;
+    } else if (isHovered) {
       fillColor = '#3498db';
     } else if (isSelected) {
       // If the note is marked as correct, use green color
@@ -476,6 +489,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   // Reset the grand staff
   reset(): void {
     this.selectedNote = null;
+    this.userNotes = [null, null]; // Clear user notes
     this.drawGrandStaff();
   }
 
@@ -502,6 +516,26 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
       isCorrect: true  // Mark as correct to display in green
     };
 
+    this.drawGrandStaff();
+  }
+  
+  /**
+   * Shows a user note at the specified index
+   * @param noteInfo The note information
+   * @param noteIndex The index of the note (0 for first, 1 for second)
+   */
+  showUserNote(noteInfo: any, noteIndex: number): void {
+    if (!noteInfo || noteIndex < 0 || noteIndex >= this.userNotes.length) {
+      return;
+    }
+    
+    this.userNotes[noteIndex] = {
+      note: noteInfo.note,
+      octave: noteInfo.octave,
+      isSharp: noteInfo.isSharp,
+      isCorrect: noteInfo.isCorrect // Preserve the isCorrect property
+    };
+    
     this.drawGrandStaff();
   }
 

@@ -396,3 +396,23 @@ h1 {
     font-size: 14px;
   }
 }
+.active-note {
+  font-weight: bold;
+  color: #3498db;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.note-name {
+  cursor: pointer;
+}
+
+.note-name:hover {
+  text-decoration: underline;
+}
+
+.note-selection-help {
+  font-style: italic;
+  color: #666;
+  margin-top: 5px;
+}

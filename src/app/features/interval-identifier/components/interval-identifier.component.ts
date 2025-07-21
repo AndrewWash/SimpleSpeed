@@ -166,6 +166,7 @@ export class IntervalIdentifierComponent implements OnInit {
   isGuessSubmitted = false;
   isCorrectGuess = false;
   isSharpMode = false;
+  editingFirstNote = true; // Flag to track which note is being edited
 
   // Note display mapping
   noteDisplayNames: { [key: string]: string } = {
@@ -279,6 +280,7 @@ export class IntervalIdentifierComponent implements OnInit {
     this.isGuessSubmitted = false;
     this.userGuesses = [null, null];
     this.isCorrectGuess = false;
+    this.editingFirstNote = true; // Reset to editing first note
     this.grandStaffContextService.clearNote();
     
     // Redraw the staff to clear any feedback or correct note display
@@ -397,14 +399,27 @@ export class IntervalIdentifierComponent implements OnInit {
       // If first guess is null, set it as first note
       if (this.userGuesses[0] === null) {
         this.userGuesses[0] = note;
+        this.editingFirstNote = false; // Switch to editing second note
       } 
       // If first guess is set but second is null, set as second note
       else if (this.userGuesses[1] === null) {
         this.userGuesses[1] = note;
       }
-      // If both are set, replace the second note
+      // If both are set, update based on which note is being edited
       else {
-        this.userGuesses[1] = note;
+        if (this.editingFirstNote) {
+          this.userGuesses[0] = note;
+        } else {
+          this.userGuesses[1] = note;
+        }
+      }
+      
+      // Update the staff to show both notes
+      if (this.userGuesses[0] !== null) {
+        this.doubleGrandStaff.showUserNote(this.userGuesses[0], 0);
+      }
+      if (this.userGuesses[1] !== null) {
+        this.doubleGrandStaff.showUserNote(this.userGuesses[1], 1);
       }
     }
   }
@@ -467,16 +482,20 @@ export class IntervalIdentifierComponent implements OnInit {
     }
 
     if (!this.isCorrectGuess) {
-      // Show the correct notes on the staff
-      this.doubleGrandStaff.showCorrectNote({
+      // Show both correct notes on the staff in green
+      this.doubleGrandStaff.showUserNote({
         note: correctFirstNote,
         octave: correctFirstOctave,
-        isSharp: correctFirstNote.includes('Sharp')
-      });
+        isSharp: correctFirstNote.includes('Sharp'),
+        isCorrect: true  // Mark as correct to display in green
+      }, 0);
       
-      // We need to add a method to show the second note as well
-      // For now, we'll just log it
-      console.log(`Correct second note: ${correctSecondNote}${correctSecondOctave}`);
+      this.doubleGrandStaff.showUserNote({
+        note: correctSecondNote,
+        octave: correctSecondOctave,
+        isSharp: correctSecondNote.includes('Sharp'),
+        isCorrect: true  // Mark as correct to display in green
+      }, 1);
     }
     
     // Play the correct interval after submission
@@ -496,6 +515,13 @@ export class IntervalIdentifierComponent implements OnInit {
     return `Round ${this.currentRound} of ${this.totalRounds}`;
   }
   
+  // Toggle between editing first and second note
+  toggleEditingNote(editFirst: boolean): void {
+    if (!this.isGuessSubmitted) {
+      this.editingFirstNote = editFirst;
+    }
+  }
+
   // Handle keyboard events
   @HostListener('window:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent): void {

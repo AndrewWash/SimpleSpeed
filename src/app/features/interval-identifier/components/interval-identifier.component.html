@@ -137,14 +137,21 @@
     <!-- User Guess Display -->
     <div class="guess-display" *ngIf="userGuesses[0] || userGuesses[1]">
       <p>Your guess: 
-        <span class="note-name" *ngIf="userGuesses[0]">
+        <span class="note-name" *ngIf="userGuesses[0]" 
+              [class.active-note]="editingFirstNote" 
+              (click)="toggleEditingNote(true)">
           {{ noteDisplayNames[userGuesses[0].note + (userGuesses[0].isSharp ? 'Sharp' : '')] }}{{ userGuesses[0].octave }}
         </span>
         <span *ngIf="userGuesses[0] && userGuesses[1]"> - </span>
-        <span class="note-name" *ngIf="userGuesses[1]">
+        <span class="note-name" *ngIf="userGuesses[1]" 
+              [class.active-note]="!editingFirstNote && userGuesses[0] !== null" 
+              (click)="toggleEditingNote(false)">
           {{ noteDisplayNames[userGuesses[1].note + (userGuesses[1].isSharp ? 'Sharp' : '')] }}{{ userGuesses[1].octave }}
         </span>
       </p>
+      <div class="note-selection-help" *ngIf="userGuesses[0] !== null">
+        <small>Click on a note above to edit it, or select a new note on the staff</small>
+      </div>
     </div>
 
     <!-- Submit Button -->
