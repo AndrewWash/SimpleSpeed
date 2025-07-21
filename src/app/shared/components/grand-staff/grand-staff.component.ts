@@ -289,7 +289,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     // Determine note color
     let fillColor = '#000000';
     if (isHovered) {
-      fillColor = '#2ecc71';
+      fillColor = '#3498db';
     } else if (isSelected) {
       fillColor = '#3498db';
     }
@@ -309,7 +309,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
 
     // Draw note name if enabled or if hovered/selected
     if (this.showNoteNames || isHovered || isSelected) {
-      this.canvasContext.fillStyle = isHovered ? '#2ecc71' : (isSelected ? '#3498db' : '#ff0000');
+      this.canvasContext.fillStyle = isHovered ? '#3498db' : (isSelected ? '#3498db' : '#ff0000');
       this.canvasContext.font = '12px sans-serif';
       this.canvasContext.fillText(noteKey, x + 15, y + 5);
     }
