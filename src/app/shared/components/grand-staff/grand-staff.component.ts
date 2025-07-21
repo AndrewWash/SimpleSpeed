@@ -30,13 +30,13 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     // Treble clef (G clef) - Middle C is 10 positions below the middle line
     'C4': 10, 'CSharp4': 10, 'D4': 9, 'DSharp4': 9, 'E4': 8, 'F4': 7, 'FSharp4': 7,
     'G4': 6, 'GSharp4': 6, 'A4': 5, 'ASharp4': 5, 'B4': 4, 'C5': 3, 'CSharp5': 3,
-    'D5': 2, 'DSharp5': 2, 'E5': 1, 'F5': 0, 'FSharp5': 0, 'G5': -1, 'GSharp5': -1,
+    'D5': 2, 'DSharp5': 2, 'E5': 1, 'F5': 0, 'FSharp5': 0, 'G5': -1, 'GSharp5': -1, 'A5': -2, 'ASharp5': -2, 'B5': -3,
     
     // Bass clef (F clef) - Middle C is 2 positions above the middle line
-    'C2': 22, 'CSharp2': 22, 'D2': 21, 'DSharp2': 21, 'E2': 20, 'F2': 19, 'FSharp2': 19,
-    'G2': 18, 'GSharp2': 18, 'A2': 17, 'ASharp2': 17, 'B2': 16, 'C3': 15, 'CSharp3': 15,
-    'D3': 14, 'DSharp3': 14, 'E3': 13, 'F3': 12, 'FSharp3': 12, 'G3': 11, 'GSharp3': 11,
-    'A3': 10, 'ASharp3': 10, 'B3': 9, // TODO: which of these is correct? 'C4': 8, 'CSharp4': 8
+    'C2': 24, 'CSharp2': 24, 'D2': 23, 'DSharp2': 23, 'E2': 22, 'F2': 21, 'FSharp2': 21,
+    'G2': 20, 'GSharp2': 20, 'A2': 19, 'ASharp2': 19, 'B2': 18, 'C3': 17, 'CSharp3': 17,
+    'D3': 16, 'DSharp3': 16, 'E3': 15, 'F3': 14, 'FSharp3': 14, 'G3': 13, 'GSharp3': 13,
+    'A3': 12, 'ASharp3': 12, 'B3': 11
   };
 
   constructor() { }
@@ -148,7 +148,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   // Draw note names
   private drawNoteNames(trebleStaffY: number, bassStaffY: number): void {
     this.canvasContext.fillStyle = '#666666';
-    this.canvasContext.font = '12px sans-serif';
+    this.canvasContext.font = '10px sans-serif';
     
     // Draw note names for common positions
     const noteNamePositions: { [key: string]: { x: number, y: number } } = {
@@ -159,8 +159,9 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
       'D3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 14 * this.LINE_SPACING / 2 },
       'F3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 12 * this.LINE_SPACING / 2 },
       'A3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 10 * this.LINE_SPACING / 2 },
-      'C4': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 8 * this.LINE_SPACING / 2 },
-      // 'C4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 10 * this.LINE_SPACING / 2 }, // TODO: which of these is correct
+      'B3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 9 * this.LINE_SPACING / 2 },
+      'C4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 10 * this.LINE_SPACING / 2 }, // Middle C - ledger line below treble clef
+      'D4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 9 * this.LINE_SPACING / 2 },
       'E4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 8 * this.LINE_SPACING / 2 },
       'G4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 6 * this.LINE_SPACING / 2 },
       'B4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 4 * this.LINE_SPACING / 2 },
