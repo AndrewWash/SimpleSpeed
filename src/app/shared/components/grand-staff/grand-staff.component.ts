@@ -30,13 +30,14 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   private readonly STAFF_WIDTH = 600;
   private readonly STAFF_HEIGHT = 100;
   private readonly STAFF_MARGIN = 50;
-  private readonly CLEF_WIDTH = 40;
+  //private readonly CLEF_WIDTH = 40;
   private readonly NOTE_RADIUS = 8;
 
   // State variables
   private canvasContext!: CanvasRenderingContext2D;
   private hoveredNote: any = null;
   private selectedNote: any = null;
+  public sharpModeEnabled: boolean = false;
 
   // Note positions on the grand staff (relative to the middle line of the treble clef)
   private readonly notePositions: { [key: string]: number } = {
@@ -52,9 +53,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     'A3': 12, 'ASharp3': 12, 'B3': 11
   };
 
-  constructor(
-		private readonly grandStaffContextService: GrandStaffContextService,
-	  private readonly cdr: ChangeDetectorRef) {
+  constructor(private readonly grandStaffContextService: GrandStaffContextService) {
 	  this.grandStaffContextService.clearNote$.pipe(
 		  takeUntilDestroyed()
 	  ).subscribe(() => {
@@ -63,13 +62,11 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-
   }
 
   ngAfterViewInit(): void {
     this.initializeCanvas();
   }
-
 
   // Initialize the canvas
   private initializeCanvas(): void {
@@ -167,48 +164,42 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     this.canvasContext.fillStyle = '#666666';
     this.canvasContext.font = '10px sans-serif';
 
-    // Define note positions based on the selected clef
-    const noteNamePositions: { [key: string]: { x: number, y: number } } = {};
-
-    if (this.clefType === 'treble') {
-      // Treble clef note positions
-      noteNamePositions['C4'] = { x: this.STAFF_WIDTH - 40, y: staffY + 10 * this.LINE_SPACING / 2 };
-      noteNamePositions['D4'] = { x: this.STAFF_WIDTH - 40, y: staffY + 9 * this.LINE_SPACING / 2 };
-      noteNamePositions['E4'] = { x: this.STAFF_WIDTH - 40, y: staffY + 8 * this.LINE_SPACING / 2 };
-      noteNamePositions['F4'] = { x: this.STAFF_WIDTH - 40, y: staffY + 7 * this.LINE_SPACING / 2 };
-      noteNamePositions['G4'] = { x: this.STAFF_WIDTH - 40, y: staffY + 6 * this.LINE_SPACING / 2 };
-      noteNamePositions['A4'] = { x: this.STAFF_WIDTH - 40, y: staffY + 5 * this.LINE_SPACING / 2 };
-      noteNamePositions['B4'] = { x: this.STAFF_WIDTH - 40, y: staffY + 4 * this.LINE_SPACING / 2 };
-      noteNamePositions['C5'] = { x: this.STAFF_WIDTH - 40, y: staffY + 3 * this.LINE_SPACING / 2 };
-      noteNamePositions['D5'] = { x: this.STAFF_WIDTH - 40, y: staffY + 2 * this.LINE_SPACING / 2 };
-      noteNamePositions['E5'] = { x: this.STAFF_WIDTH - 40, y: staffY + 1 * this.LINE_SPACING / 2 };
-      noteNamePositions['F5'] = { x: this.STAFF_WIDTH - 40, y: staffY + 0 * this.LINE_SPACING / 2 };
-      noteNamePositions['G5'] = { x: this.STAFF_WIDTH - 40, y: staffY - 1 * this.LINE_SPACING / 2 };
-      noteNamePositions['A5'] = { x: this.STAFF_WIDTH - 40, y: staffY - 2 * this.LINE_SPACING / 2 };
-      noteNamePositions['B5'] = { x: this.STAFF_WIDTH - 40, y: staffY - 3 * this.LINE_SPACING / 2 };
-    } else {
-      // Bass clef note positions
-      noteNamePositions['C2'] = { x: this.STAFF_WIDTH - 40, y: staffY + 12 * this.LINE_SPACING / 2 };
-      noteNamePositions['D2'] = { x: this.STAFF_WIDTH - 40, y: staffY + 11 * this.LINE_SPACING / 2 };
-      noteNamePositions['E2'] = { x: this.STAFF_WIDTH - 40, y: staffY + 10 * this.LINE_SPACING / 2 };
-      noteNamePositions['F2'] = { x: this.STAFF_WIDTH - 40, y: staffY + 9 * this.LINE_SPACING / 2 };
-      noteNamePositions['G2'] = { x: this.STAFF_WIDTH - 40, y: staffY + 8 * this.LINE_SPACING / 2 };
-      noteNamePositions['A2'] = { x: this.STAFF_WIDTH - 40, y: staffY + 7 * this.LINE_SPACING / 2 };
-      noteNamePositions['B2'] = { x: this.STAFF_WIDTH - 40, y: staffY + 6 * this.LINE_SPACING / 2 };
-      noteNamePositions['C3'] = { x: this.STAFF_WIDTH - 40, y: staffY + 5 * this.LINE_SPACING / 2 };
-      noteNamePositions['D3'] = { x: this.STAFF_WIDTH - 40, y: staffY + 4 * this.LINE_SPACING / 2 };
-      noteNamePositions['E3'] = { x: this.STAFF_WIDTH - 40, y: staffY + 3 * this.LINE_SPACING / 2 };
-      noteNamePositions['F3'] = { x: this.STAFF_WIDTH - 40, y: staffY + 2 * this.LINE_SPACING / 2 };
-      noteNamePositions['G3'] = { x: this.STAFF_WIDTH - 40, y: staffY + 1 * this.LINE_SPACING / 2 };
-      noteNamePositions['A3'] = { x: this.STAFF_WIDTH - 40, y: staffY + 0 * this.LINE_SPACING / 2 };
-      noteNamePositions['B3'] = { x: this.STAFF_WIDTH - 40, y: staffY - 1 * this.LINE_SPACING / 2 };
-    }
-
-    // Draw the note names
-    for (const note in noteNamePositions) {
-      const pos = noteNamePositions[note];
-      this.canvasContext.fillText(note, pos.x, pos.y);
-    }
+  //   // Draw note names for common positions
+  //   const noteNamePositions: { [key: string]: { x: number, y: number } } = {
+  //     'C2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 24 * this.LINE_SPACING / 2 },
+  //     'D2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 23 * this.LINE_SPACING / 2 },
+  //     'E2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 22 * this.LINE_SPACING / 2 },
+  //     'F2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 21 * this.LINE_SPACING / 2 },
+  //     'G2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 20 * this.LINE_SPACING / 2 },
+  //     'A2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 19 * this.LINE_SPACING / 2 },
+  //     'B2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 18 * this.LINE_SPACING / 2 },
+  //     'C3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 17 * this.LINE_SPACING / 2 },
+  //     'D3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 16 * this.LINE_SPACING / 2 },
+  //     'E3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 15 * this.LINE_SPACING / 2 },
+  //     'F3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 14 * this.LINE_SPACING / 2 },
+  //     'G3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 13 * this.LINE_SPACING / 2 },
+  //     'A3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 12 * this.LINE_SPACING / 2 },
+  //     'B3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 11 * this.LINE_SPACING / 2 },
+  //     'C4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 10 * this.LINE_SPACING / 2 }, // Middle C - ledger line below treble clef
+  //     'D4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 9 * this.LINE_SPACING / 2 },
+  //     'E4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 8 * this.LINE_SPACING / 2 },
+  //     'F4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 7 * this.LINE_SPACING / 2 },
+  //     'G4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 6 * this.LINE_SPACING / 2 },
+  //     'A4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 5 * this.LINE_SPACING / 2 },
+  //     'B4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 4 * this.LINE_SPACING / 2 },
+  //     'C5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 3 * this.LINE_SPACING / 2 },
+  //     'D5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 2 * this.LINE_SPACING / 2 },
+  //     'E5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 1 * this.LINE_SPACING / 2 },
+  //     'F5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 0 * this.LINE_SPACING / 2 },
+  //     'G5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY - 1 * this.LINE_SPACING / 2 },
+  //     'A5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY - 2 * this.LINE_SPACING / 2 },
+  //     'B5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY - 3 * this.LINE_SPACING / 2 },
+  //   };
+  //
+  //   for (const note in noteNamePositions) {
+  //     const pos = noteNamePositions[note];
+  //     this.canvasContext.fillText(note, pos.x, pos.y);
+  //   }
   }
   // Draw a note on the staff
   private drawNote(noteInfo: any, isHovered = false, isSelected = false): void {
@@ -332,9 +323,17 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     const y = event.clientY - rect.top;
 
     // Determine which note was clicked
-    const clickedNote = this.getNoteFromPosition(x, y);
+    let clickedNote = this.getNoteFromPosition(x, y);
 
     if (clickedNote) {
+      // If sharp mode is enabled and the note can have a sharp version
+      if (this.sharpModeEnabled && this.canBeSharp(clickedNote.note)) {
+        // Convert to sharp version if it's not already sharp
+        if (!clickedNote.isSharp) {
+          clickedNote = {...clickedNote, isSharp: true};
+        }
+      }
+
 			this.grandStaffContextService.clearNote();
       this.selectedNote = clickedNote;
       this.noteSelected.emit(clickedNote);
@@ -435,6 +434,23 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   }
 
   // Public methods that can be called from parent components
+
+  // Toggle sharp mode
+  toggleSharpMode(): void {
+    this.sharpModeEnabled = !this.sharpModeEnabled;
+    // Redraw if there's a selected note to update its display
+    if (this.selectedNote) {
+      this.drawGrandStaff();
+    }
+  }
+
+  // Check if a note can have a sharp version (E and B cannot have sharps)
+  private canBeSharp(note: string): boolean {
+    // Notes that can have sharps: C, D, F, G, A
+    return !note.includes('E') && !note.includes('B') && !note.includes('Sharp');
+  }
+
+
 
   // Reset the grand staff
   reset(): void {
