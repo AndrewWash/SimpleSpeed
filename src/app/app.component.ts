@@ -26,6 +26,8 @@ export class AppComponent implements OnInit {
   selectedInstruments: string[] = ['piano'];
   selectedOctaves: string[] = ['4'];
 
+	public isSharpMode: boolean = false;
+
   constructor(private audioLoaderService: AudioLoaderService) { }
 
   ngOnInit(): void {
@@ -35,6 +37,10 @@ export class AppComponent implements OnInit {
       console.log('Audio files loaded successfully');
     });
   }
+
+	toggleSharpMode(): void {
+		this.isSharpMode = !this.isSharpMode;
+	}
 
   // Game selection methods
   onGameSelected(gameId: string): void {

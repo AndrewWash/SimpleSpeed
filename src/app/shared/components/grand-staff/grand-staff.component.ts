@@ -20,6 +20,7 @@ import { GrandStaffContextService } from './grand-staff-context.service';
 export class GrandStaffComponent implements OnInit, AfterViewInit {
   @Input() showNoteNames: boolean = false;
   @Input() clefType: 'treble' | 'bass' = 'treble'; // Default to treble clef
+	@Input() isSharpMode: boolean = false;
   @Output() noteSelected = new EventEmitter<any>();
   @Output() noteClicked = new EventEmitter<any>();
   @ViewChild('grandStaffCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
@@ -37,7 +38,6 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   private canvasContext!: CanvasRenderingContext2D;
   private hoveredNote: any = null;
   private selectedNote: any = null;
-  public sharpModeEnabled: boolean = false;
 
   // Note positions on the grand staff (relative to the middle line of the treble clef)
   private readonly notePositions: { [key: string]: number } = {
@@ -327,7 +327,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
 
     if (clickedNote) {
       // If sharp mode is enabled and the note can have a sharp version
-      if (this.sharpModeEnabled && this.canBeSharp(clickedNote.note)) {
+      if (this.isSharpMode && this.canBeSharp(clickedNote.note)) {
         // Convert to sharp version if it's not already sharp
         if (!clickedNote.isSharp) {
           clickedNote = {...clickedNote, isSharp: true};
@@ -437,7 +437,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
 
   // Toggle sharp mode
   toggleSharpMode(): void {
-    this.sharpModeEnabled = !this.sharpModeEnabled;
+    this.isSharpMode = !this.isSharpMode;
     // Redraw if there's a selected note to update its display
     if (this.selectedNote) {
       this.drawGrandStaff();
