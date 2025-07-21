@@ -32,40 +32,6 @@
     <div *ngIf="!selectedGame" class="component-demos">
       <h2>Component Demos</h2>
 
-      <div class="grand-staff-demo">
-        <h3>Staff Component Demo</h3>
-
-        <div class="controls">
-          <label>
-            <input type="checkbox" [(ngModel)]="showNoteNames" (change)="toggleNoteNames()">
-            Show Note Names
-          </label>
-
-          <div class="clef-selection">
-            <label>
-              <input type="radio" name="clefType" [(ngModel)]="clefType" value="treble">
-              Treble Clef
-            </label>
-            <label>
-              <input type="radio" name="clefType" [(ngModel)]="clefType" value="bass">
-              Bass Clef
-            </label>
-          </div>
-
-          <button (click)="resetStaff()">Reset</button>
-        </div>
-
-        <app-grand-staff 
-          [showNoteNames]="showNoteNames"
-          [clefType]="clefType"
-          (noteSelected)="onNoteSelected($event)"
-          (noteClicked)="onNoteClicked($event)">
-        </app-grand-staff>
-
-        <div *ngIf="selectedNote" class="note-info">
-          <p>Selected Note: {{ selectedNote.note }}{{ selectedNote.octave }}</p>
-        </div>
-      </div>
 
       <div class="grand-staff-demo">
         <h3>Using Both Clefs Example</h3>
