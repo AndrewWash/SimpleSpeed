@@ -18,7 +18,7 @@
       <ng-container [ngSwitch]="selectedGame">
         <!-- SimpleSpeed Game -->
         <app-simple-speed *ngSwitchCase="'simple-speed'"></app-simple-speed>
-        
+
         <!-- Default content for other games -->
         <ng-container *ngSwitchDefault>
           <h2>{{ selectedGame }} Content</h2>
@@ -31,9 +31,9 @@
     <!-- Component Demos (hidden when a game is selected) -->
     <div *ngIf="!selectedGame" class="component-demos">
       <h2>Component Demos</h2>
-      
+
       <div class="grand-staff-demo">
-        <h3>Grand Staff Component Demo</h3>
+        <h3>Staff Component Demo</h3>
 
         <div class="controls">
           <label>
@@ -41,11 +41,23 @@
             Show Note Names
           </label>
 
+          <div class="clef-selection">
+            <label>
+              <input type="radio" name="clefType" [(ngModel)]="clefType" value="treble">
+              Treble Clef
+            </label>
+            <label>
+              <input type="radio" name="clefType" [(ngModel)]="clefType" value="bass">
+              Bass Clef
+            </label>
+          </div>
+
           <button (click)="resetStaff()">Reset</button>
         </div>
 
         <app-grand-staff 
           [showNoteNames]="showNoteNames"
+          [clefType]="clefType"
           (noteSelected)="onNoteSelected($event)"
           (noteClicked)="onNoteClicked($event)">
         </app-grand-staff>
@@ -53,6 +65,33 @@
         <div *ngIf="selectedNote" class="note-info">
           <p>Selected Note: {{ selectedNote.note }}{{ selectedNote.octave }}</p>
         </div>
+      </div>
+
+      <div class="grand-staff-demo">
+        <h3>Using Both Clefs Example</h3>
+        <p>This example shows how to use two instances of the component to display both clefs.</p>
+				<div class="sharp-control">
+					<button class="sharp-toggle" [class.active]="isSharpMode" (click)="toggleSharpMode()">
+						♯ Sharp
+					</button>
+				</div>
+        <div class="staff-container">
+
+            <app-grand-staff 
+              [showNoteNames]="showNoteNames"
+              [clefType]="'treble'"
+								[isSharpMode]="isSharpMode"
+              (noteSelected)="onNoteSelected($event)"
+              (noteClicked)="onNoteClicked($event)">
+            </app-grand-staff>
+            <app-grand-staff 
+              [showNoteNames]="showNoteNames"
+              [clefType]="'bass'"
+								[isSharpMode]="isSharpMode"
+              (noteSelected)="onNoteSelected($event)"
+              (noteClicked)="onNoteClicked($event)">
+            </app-grand-staff>
+          </div>
       </div>
 
       <div class="instrument-selection-demo">

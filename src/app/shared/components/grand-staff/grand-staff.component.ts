@@ -1,4 +1,16 @@
-import { Component, ElementRef, Input, OnInit, Output, EventEmitter, ViewChild, AfterViewInit } from '@angular/core';
+import {
+	Component,
+	ElementRef,
+	Input,
+	OnInit,
+	Output,
+	EventEmitter,
+	ViewChild,
+	AfterViewInit,
+	ChangeDetectorRef
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { GrandStaffContextService } from './grand-staff-context.service';
 
 @Component({
   selector: 'app-grand-staff',
@@ -7,6 +19,8 @@ import { Component, ElementRef, Input, OnInit, Output, EventEmitter, ViewChild, 
 })
 export class GrandStaffComponent implements OnInit, AfterViewInit {
   @Input() showNoteNames: boolean = false;
+  @Input() clefType: 'treble' | 'bass' = 'treble'; // Default to treble clef
+	@Input() isSharpMode: boolean = false;
   @Output() noteSelected = new EventEmitter<any>();
   @Output() noteClicked = new EventEmitter<any>();
   @ViewChild('grandStaffCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
@@ -15,7 +29,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   private readonly STAFF_LINES = 5;
   private readonly LINE_SPACING = 11;
   private readonly STAFF_WIDTH = 600;
-  private readonly STAFF_HEIGHT = 300;
+  private readonly STAFF_HEIGHT = 100;
   private readonly STAFF_MARGIN = 50;
   //private readonly CLEF_WIDTH = 40;
   private readonly NOTE_RADIUS = 8;
@@ -24,7 +38,6 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   private canvasContext!: CanvasRenderingContext2D;
   private hoveredNote: any = null;
   private selectedNote: any = null;
-  public sharpModeEnabled: boolean = false;
 
   // Note positions on the grand staff (relative to the middle line of the treble clef)
   private readonly notePositions: { [key: string]: number } = {
@@ -32,7 +45,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     'C4': 10, 'CSharp4': 10, 'D4': 9, 'DSharp4': 9, 'E4': 8, 'F4': 7, 'FSharp4': 7,
     'G4': 6, 'GSharp4': 6, 'A4': 5, 'ASharp4': 5, 'B4': 4, 'C5': 3, 'CSharp5': 3,
     'D5': 2, 'DSharp5': 2, 'E5': 1, 'F5': 0, 'FSharp5': 0, 'G5': -1, 'GSharp5': -1, 'A5': -2, 'ASharp5': -2, 'B5': -3,
-    
+
     // Bass clef (F clef) - Middle C is 2 positions above the middle line
     'C2': 24, 'CSharp2': 24, 'D2': 23, 'DSharp2': 23, 'E2': 22, 'F2': 21, 'FSharp2': 21,
     'G2': 20, 'GSharp2': 20, 'A2': 19, 'ASharp2': 19, 'B2': 18, 'C3': 17, 'CSharp3': 17,
@@ -40,7 +53,13 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     'A3': 12, 'ASharp3': 12, 'B3': 11
   };
 
-  constructor() { }
+  constructor(private readonly grandStaffContextService: GrandStaffContextService) {
+	  this.grandStaffContextService.clearNote$.pipe(
+		  takeUntilDestroyed()
+	  ).subscribe(() => {
+			this.reset();
+	  });
+  }
 
   ngOnInit(): void {
   }
@@ -54,54 +73,48 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     const canvas = this.canvasRef.nativeElement;
     canvas.width = this.STAFF_WIDTH;
     canvas.height = this.STAFF_HEIGHT;
-    
+
     // Get the canvas context
     const context = canvas.getContext('2d');
     if (!context) {
       console.error('Could not get canvas context');
       return;
     }
-    
+
     this.canvasContext = context;
-    
+
     // Draw the initial staff
     this.drawGrandStaff();
   }
 
-  // Draw the grand staff
+  // Draw the staff with the specified clef
   private drawGrandStaff(): void {
     // Clear the canvas
     this.canvasContext.clearRect(0, 0, this.STAFF_WIDTH, this.STAFF_HEIGHT);
-    
-    // Calculate positions
-    const trebleStaffY = 80;
-    const bassStaffY = 200;
-    
-    // Draw treble clef staff lines
-    this.drawStaffLines(trebleStaffY);
-    
-    // Draw bass clef staff lines
-    this.drawStaffLines(bassStaffY);
-    
-    // Draw treble clef symbol
-    this.drawTrebleClef(this.STAFF_MARGIN, trebleStaffY);
-    
-    // Draw bass clef symbol
-    this.drawBassClef(this.STAFF_MARGIN, bassStaffY);
-    
-    // Draw middle C ledger line
-   // this.drawLedgerLine(this.STAFF_MARGIN + this.CLEF_WIDTH + 20, trebleStaffY + (this.STAFF_LINES * this.LINE_SPACING) + this.LINE_SPACING, 20);
-    
+
+    // Calculate position - center the staff vertically in the canvas
+    const staffY = this.STAFF_HEIGHT / 2 - (this.STAFF_LINES * this.LINE_SPACING) / 2;
+
+    // Draw staff lines
+    this.drawStaffLines(staffY);
+
+    // Draw clef symbol based on the selected clef type
+    if (this.clefType === 'treble') {
+      this.drawTrebleClef(this.STAFF_MARGIN, staffY);
+    } else {
+      this.drawBassClef(this.STAFF_MARGIN, staffY);
+    }
+
     // Draw note names if enabled
     if (this.showNoteNames) {
-      this.drawNoteNames(trebleStaffY, bassStaffY);
+      this.drawNoteNames(staffY);
     }
-    
+
     // Draw hovered note if any
     if (this.hoveredNote) {
       this.drawNote(this.hoveredNote, true);
     }
-    
+
     // Draw selected note if any
     if (this.selectedNote) {
       this.drawNote(this.selectedNote, false, true);
@@ -112,7 +125,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   private drawStaffLines(startY: number): void {
     this.canvasContext.strokeStyle = '#000000';
     this.canvasContext.lineWidth = 2;
-    
+
     for (let i = 0; i < this.STAFF_LINES; i++) {
       this.canvasContext.beginPath();
       this.canvasContext.moveTo(this.STAFF_MARGIN, startY + i * this.LINE_SPACING);
@@ -125,7 +138,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   private drawLedgerLine(x: number, y: number, width: number): void {
     this.canvasContext.strokeStyle = '#000000';
     this.canvasContext.lineWidth = 2;
-    
+
     this.canvasContext.beginPath();
     this.canvasContext.moveTo(x - width / 2, y);
     this.canvasContext.lineTo(x + width / 2, y);
@@ -146,10 +159,10 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     this.canvasContext.fillText('𝄢', x, y + 3 * this.LINE_SPACING);
   }
 
-  // Draw note names
-  private drawNoteNames(trebleStaffY: number, bassStaffY: number): void {
+  // Draw note names for the selected clef
+  private drawNoteNames(staffY: number): void {
     this.canvasContext.fillStyle = '#666666';
-  this.canvasContext.font = '10px sans-serif';
+    this.canvasContext.font = '10px sans-serif';
 
   //   // Draw note names for common positions
   //   const noteNamePositions: { [key: string]: { x: number, y: number } } = {
@@ -187,67 +200,92 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   //     const pos = noteNamePositions[note];
   //     this.canvasContext.fillText(note, pos.x, pos.y);
   //   }
-}
+  }
   // Draw a note on the staff
   private drawNote(noteInfo: any, isHovered = false, isSelected = false): void {
     const { note, octave, isSharp } = noteInfo;
     const noteKey = `${note}${octave}`;
-    
+
     // Get the position from the notePositions map
     const position = this.notePositions[noteKey];
-    
+
     if (position === undefined) {
       console.error(`Position not defined for note: ${noteKey}`);
       return;
     }
-    
-    // Calculate the y position (treble or bass clef)
-    let y;
-    if (position <= 10) {
-      // Treble clef
-      y = 80 + position * this.LINE_SPACING / 2;
-    } else {
-      // Bass clef
-      y = 200 + (position - 12) * this.LINE_SPACING / 2;
+
+    // Calculate the staff Y position (centered in the canvas)
+    const staffY = this.STAFF_HEIGHT / 2 - (this.STAFF_LINES * this.LINE_SPACING) / 2;
+
+    // Check if the note belongs to the current clef
+    const isTrebleNote = position <= 10;
+    const isBassNote = position >= 11;
+
+    // Only draw notes that belong to the selected clef
+    if ((this.clefType === 'treble' && !isTrebleNote) || (this.clefType === 'bass' && !isBassNote)) {
+      return;
     }
-    
+
+    // Calculate the y position based on the selected clef
+    let y;
+    if (this.clefType === 'treble') {
+      // Treble clef - position relative to the staff
+      y = staffY + position * this.LINE_SPACING / 2;
+    } else {
+      // Bass clef - adjust position to be relative to the staff
+      y = staffY + (position - 12) * this.LINE_SPACING / 2;
+    }
+
     // Calculate the x position (centered in the staff)
     const x = this.STAFF_WIDTH / 2;
-    
+
     // Draw ledger lines if needed
     // Check if the note is off the main staff lines
-    // Treble staff: positions 0, 2, 4, 6, 8 (F5 to E4)
-    // Bass staff: positions 12, 14, 16, 18, 20 (A3 to G2)
-    const isOffTrebleStaff = position > 8 || position < 0;
-    const isOffBassStaff = position > 20 || (position < 12 && position >= 11);
-    
-    if (isOffTrebleStaff || isOffBassStaff) {
+    let isOffStaff = false;
+
+    if (this.clefType === 'treble') {
+      // Treble staff: positions 0, 2, 4, 6, 8 (F5 to E4)
+      isOffStaff = position > 8 || position < 0;
+    } else {
+      // Bass staff: positions 12, 14, 16, 18, 20 (A3 to G2)
+      isOffStaff = position > 20 || position < 12;
+    }
+
+    if (isOffStaff) {
       // Calculate how many ledger lines are needed
       let ledgerLinesNeeded = 0;
-      
-      if (position <= 0) {
-        // Above treble staff
-        ledgerLinesNeeded = Math.floor(Math.abs(position) / 2) + 1;
-        for (let i = 1; i <= ledgerLinesNeeded; i++) {
-          this.drawLedgerLine(x, 80 - i * this.LINE_SPACING, 20);
-        }
-      } else if (position > 8 && position < 12) {
-        // Below treble staff (including middle C)
-        ledgerLinesNeeded = Math.floor((position - 8) / 2);
-        for (let i = 1; i <= ledgerLinesNeeded; i++) {
-          this.drawLedgerLine(x, 80 + 4 * this.LINE_SPACING + i * this.LINE_SPACING, 20);
-        }
-      } else if (position >= 12) {
-        // Below bass staff
-        ledgerLinesNeeded = Math.floor((position - 20) / 2);
-        if (ledgerLinesNeeded > 0) {
+
+      if (this.clefType === 'treble') {
+        if (position <= 0) {
+          // Above treble staff
+          ledgerLinesNeeded = Math.floor(Math.abs(position) / 2) + 1;
           for (let i = 1; i <= ledgerLinesNeeded; i++) {
-            this.drawLedgerLine(x, 200 + 4 * this.LINE_SPACING + i * this.LINE_SPACING, 20);
+            this.drawLedgerLine(x, staffY - i * this.LINE_SPACING, 20);
+          }
+        } else if (position > 8) {
+          // Below treble staff
+          ledgerLinesNeeded = Math.floor((position - 8) / 2);
+          for (let i = 1; i <= ledgerLinesNeeded; i++) {
+            this.drawLedgerLine(x, staffY + 4 * this.LINE_SPACING + i * this.LINE_SPACING, 20);
+          }
+        }
+      } else {
+        if (position < 12) {
+          // Above bass staff
+          ledgerLinesNeeded = Math.floor((12 - position) / 2);
+          for (let i = 1; i <= ledgerLinesNeeded; i++) {
+            this.drawLedgerLine(x, staffY - i * this.LINE_SPACING, 20);
+          }
+        } else if (position > 20) {
+          // Below bass staff
+          ledgerLinesNeeded = Math.floor((position - 20) / 2);
+          for (let i = 1; i <= ledgerLinesNeeded; i++) {
+            this.drawLedgerLine(x, staffY + 4 * this.LINE_SPACING + i * this.LINE_SPACING, 20);
           }
         }
       }
     }
-    
+
     // Determine note color
     let fillColor = '#000000';
     if (isHovered) {
@@ -255,20 +293,20 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     } else if (isSelected) {
       fillColor = '#3498db';
     }
-    
+
     // Draw the note
     this.canvasContext.fillStyle = fillColor;
     this.canvasContext.beginPath();
     this.canvasContext.ellipse(x, y, this.NOTE_RADIUS, this.NOTE_RADIUS * 0.8, 0, 0, 2 * Math.PI);
     this.canvasContext.fill();
-    
+
     // Draw sharp sign if needed
     if (isSharp) {
       this.canvasContext.fillStyle = fillColor;
       this.canvasContext.font = '16px serif';
       this.canvasContext.fillText('♯', x - 20, y + 5);
     }
-    
+
     // Draw note name if enabled or if hovered/selected
     if (this.showNoteNames || isHovered || isSelected) {
       this.canvasContext.fillStyle = isHovered ? '#2ecc71' : (isSelected ? '#3498db' : '#ff0000');
@@ -283,19 +321,20 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     const rect = this.canvasRef.nativeElement.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    
+
     // Determine which note was clicked
     let clickedNote = this.getNoteFromPosition(x, y);
-    
+
     if (clickedNote) {
       // If sharp mode is enabled and the note can have a sharp version
-      if (this.sharpModeEnabled && this.canBeSharp(clickedNote.note)) {
+      if (this.isSharpMode && this.canBeSharp(clickedNote.note)) {
         // Convert to sharp version if it's not already sharp
         if (!clickedNote.isSharp) {
           clickedNote = {...clickedNote, isSharp: true};
         }
       }
-      
+
+			this.grandStaffContextService.clearNote();
       this.selectedNote = clickedNote;
       this.noteSelected.emit(clickedNote);
       this.noteClicked.emit(clickedNote);
@@ -309,10 +348,10 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     const rect = this.canvasRef.nativeElement.getBoundingClientRect();
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
-    
+
     // Determine which note is being hovered
     const newHoveredNote = this.getNoteFromPosition(x, y);
-    
+
     // Only redraw if the hovered note has changed
     if (JSON.stringify(newHoveredNote) !== JSON.stringify(this.hoveredNote)) {
       this.hoveredNote = newHoveredNote;
@@ -332,24 +371,34 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     if (x < this.STAFF_MARGIN || x > this.STAFF_WIDTH - this.STAFF_MARGIN) {
       return null;
     }
-    
-    // Determine if click is in treble or bass clef
-    const isTrebleClef = y < 150;
-    
-    // Calculate the position on the staff
+
+    // Calculate the staff Y position (centered in the canvas)
+    const staffY = this.STAFF_HEIGHT / 2 - (this.STAFF_LINES * this.LINE_SPACING) / 2;
+
+    // Calculate the position on the staff based on the selected clef
     let position;
-    if (isTrebleClef) {
-      position = Math.round((y - 80) / (this.LINE_SPACING / 2));
+    if (this.clefType === 'treble') {
+      position = Math.round((y - staffY) / (this.LINE_SPACING / 2));
     } else {
-      position = Math.round((y - 200) / (this.LINE_SPACING / 2)) + 12;
+      position = Math.round((y - staffY) / (this.LINE_SPACING / 2)) + 12;
     }
-    
-    // Find the note that corresponds to this position
-    for (const noteKey in this.notePositions) {
+
+    // Find notes that belong to the current clef
+    const validNotes = Object.keys(this.notePositions).filter(noteKey => {
+      const pos = this.notePositions[noteKey];
+      if (this.clefType === 'treble') {
+        return pos <= 10; // Treble clef notes
+      } else {
+        return pos >= 11; // Bass clef notes
+      }
+    });
+
+    // Find the note that corresponds to this position among valid notes
+    for (const noteKey of validNotes) {
       if (this.notePositions[noteKey] === position) {
         const note = noteKey.replace(/\d+$/, '');
         const octave = noteKey.slice(-1);
-        
+
         return {
           note,
           octave,
@@ -358,11 +407,11 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
       }
     }
 
-    // If no exact match, find the closest note
+    // If no exact match, find the closest note among valid notes
     let closestNote = null;
     let minDistance = Infinity;
 
-    for (const noteKey in this.notePositions) {
+    for (const noteKey of validNotes) {
       const distance = Math.abs(this.notePositions[noteKey] - position);
       if (distance < minDistance) {
         minDistance = distance;
@@ -388,13 +437,13 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
 
   // Toggle sharp mode
   toggleSharpMode(): void {
-    this.sharpModeEnabled = !this.sharpModeEnabled;
+    this.isSharpMode = !this.isSharpMode;
     // Redraw if there's a selected note to update its display
     if (this.selectedNote) {
       this.drawGrandStaff();
     }
   }
-  
+
   // Check if a note can have a sharp version (E and B cannot have sharps)
   private canBeSharp(note: string): boolean {
     // Notes that can have sharps: C, D, F, G, A
@@ -414,7 +463,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     if (!this.selectedNote) {
       return null;
     }
-    
+
     return `piano_${this.selectedNote.note}${this.selectedNote.octave}`;
   }
 
@@ -422,22 +471,22 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   showFeedback(isCorrect: boolean, correctNote: any = null): void {
     // Draw feedback on the canvas
     const feedbackY = 40;
-    
+
     this.canvasContext.font = '20px sans-serif';
     this.canvasContext.textAlign = 'center';
-    
+
     if (isCorrect) {
       this.canvasContext.fillStyle = '#2ecc71';
       this.canvasContext.fillText('Correct!', this.STAFF_WIDTH / 2, feedbackY);
     } else {
       this.canvasContext.fillStyle = '#e74c3c';
       this.canvasContext.fillText('Incorrect', this.STAFF_WIDTH / 2, feedbackY);
-      
+
       if (correctNote) {
         this.canvasContext.fillText(`The correct note was: ${correctNote.displayName}`, this.STAFF_WIDTH / 2, feedbackY + 30);
       }
     }
-    
+
     this.canvasContext.textAlign = 'left';
   }
 
@@ -446,13 +495,13 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     if (!noteInfo) {
       return;
     }
-    
+
     this.selectedNote = {
       note: noteInfo.note,
       octave: noteInfo.octave,
       isSharp: noteInfo.isSharp
     };
-    
+
     this.drawGrandStaff();
   }
 

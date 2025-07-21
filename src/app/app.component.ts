@@ -15,15 +15,18 @@ export class AppComponent implements OnInit {
 
   // Game selection properties
   selectedGame: string | null = null;
-  
+
   // Grand staff properties
   showNoteNames = false;
+  clefType: 'treble' | 'bass' = 'treble'; // Default to treble clef
   selectedNote: any = null;
   audioFiles: any = null;
 
   // Properties for instrument selection
   selectedInstruments: string[] = ['piano'];
   selectedOctaves: string[] = ['4'];
+
+	public isSharpMode: boolean = false;
 
   constructor(private audioLoaderService: AudioLoaderService) { }
 
@@ -34,14 +37,18 @@ export class AppComponent implements OnInit {
       console.log('Audio files loaded successfully');
     });
   }
-  
+
+	toggleSharpMode(): void {
+		this.isSharpMode = !this.isSharpMode;
+	}
+
   // Game selection methods
   onGameSelected(gameId: string): void {
     console.log('Game selected:', gameId);
     this.selectedGame = gameId;
     // Here we would load the specific game component
   }
-  
+
   backToGameSelection(): void {
     this.selectedGame = null;
   }
