@@ -140,6 +140,9 @@ export class NoteIdentifierComponent implements OnInit {
 
   // Start the game
   startGame(): void {
+    // Ensure active notes are updated with the selected octaves before starting the game
+    this.updateActiveNotes();
+    
     this.showSettingsScreen = false;
     this.showGameScreen = true;
     this.currentRound = 0;
