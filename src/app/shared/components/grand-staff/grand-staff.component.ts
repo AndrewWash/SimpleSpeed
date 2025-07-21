@@ -13,7 +13,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
 
   // Constants for staff rendering
   private readonly STAFF_LINES = 5;
-  private readonly LINE_SPACING = 10;
+  private readonly LINE_SPACING = 11;
   private readonly STAFF_WIDTH = 600;
   private readonly STAFF_HEIGHT = 300;
   private readonly STAFF_MARGIN = 50;
@@ -110,7 +110,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   // Draw staff lines
   private drawStaffLines(startY: number): void {
     this.canvasContext.strokeStyle = '#000000';
-    this.canvasContext.lineWidth = 1;
+    this.canvasContext.lineWidth = 2;
     
     for (let i = 0; i < this.STAFF_LINES; i++) {
       this.canvasContext.beginPath();
@@ -123,7 +123,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   // Draw a ledger line
   private drawLedgerLine(x: number, y: number, width: number): void {
     this.canvasContext.strokeStyle = '#000000';
-    this.canvasContext.lineWidth = 1;
+    this.canvasContext.lineWidth = 2;
     
     this.canvasContext.beginPath();
     this.canvasContext.moveTo(x - width / 2, y);
@@ -148,33 +148,45 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   // Draw note names
   private drawNoteNames(trebleStaffY: number, bassStaffY: number): void {
     this.canvasContext.fillStyle = '#666666';
-    this.canvasContext.font = '10px sans-serif';
-    
-    // Draw note names for common positions
-    const noteNamePositions: { [key: string]: { x: number, y: number } } = {
-      'C2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 22 * this.LINE_SPACING / 2 },
-      'E2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 20 * this.LINE_SPACING / 2 },
-      'G2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 18 * this.LINE_SPACING / 2 },
-      'B2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 16 * this.LINE_SPACING / 2 },
-      'D3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 14 * this.LINE_SPACING / 2 },
-      'F3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 12 * this.LINE_SPACING / 2 },
-      'A3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 10 * this.LINE_SPACING / 2 },
-      'B3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 9 * this.LINE_SPACING / 2 },
-      'C4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 10 * this.LINE_SPACING / 2 }, // Middle C - ledger line below treble clef
-      'D4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 9 * this.LINE_SPACING / 2 },
-      'E4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 8 * this.LINE_SPACING / 2 },
-      'G4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 6 * this.LINE_SPACING / 2 },
-      'B4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 4 * this.LINE_SPACING / 2 },
-      'D5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 2 * this.LINE_SPACING / 2 },
-      'F5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 0 * this.LINE_SPACING / 2 }
-    };
-    
-    for (const note in noteNamePositions) {
-      const pos = noteNamePositions[note];
-      this.canvasContext.fillText(note, pos.x, pos.y);
-    }
-  }
+  this.canvasContext.font = '10px sans-serif';
 
+  //   // Draw note names for common positions
+  //   const noteNamePositions: { [key: string]: { x: number, y: number } } = {
+  //     'C2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 24 * this.LINE_SPACING / 2 },
+  //     'D2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 23 * this.LINE_SPACING / 2 },
+  //     'E2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 22 * this.LINE_SPACING / 2 },
+  //     'F2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 21 * this.LINE_SPACING / 2 },
+  //     'G2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 20 * this.LINE_SPACING / 2 },
+  //     'A2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 19 * this.LINE_SPACING / 2 },
+  //     'B2': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 18 * this.LINE_SPACING / 2 },
+  //     'C3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 17 * this.LINE_SPACING / 2 },
+  //     'D3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 16 * this.LINE_SPACING / 2 },
+  //     'E3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 15 * this.LINE_SPACING / 2 },
+  //     'F3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 14 * this.LINE_SPACING / 2 },
+  //     'G3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 13 * this.LINE_SPACING / 2 },
+  //     'A3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 12 * this.LINE_SPACING / 2 },
+  //     'B3': { x: this.STAFF_WIDTH - 40, y: bassStaffY + 11 * this.LINE_SPACING / 2 },
+  //     'C4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 10 * this.LINE_SPACING / 2 }, // Middle C - ledger line below treble clef
+  //     'D4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 9 * this.LINE_SPACING / 2 },
+  //     'E4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 8 * this.LINE_SPACING / 2 },
+  //     'F4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 7 * this.LINE_SPACING / 2 },
+  //     'G4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 6 * this.LINE_SPACING / 2 },
+  //     'A4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 5 * this.LINE_SPACING / 2 },
+  //     'B4': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 4 * this.LINE_SPACING / 2 },
+  //     'C5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 3 * this.LINE_SPACING / 2 },
+  //     'D5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 2 * this.LINE_SPACING / 2 },
+  //     'E5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 1 * this.LINE_SPACING / 2 },
+  //     'F5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY + 0 * this.LINE_SPACING / 2 },
+  //     'G5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY - 1 * this.LINE_SPACING / 2 },
+  //     'A5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY - 2 * this.LINE_SPACING / 2 },
+  //     'B5': { x: this.STAFF_WIDTH - 40, y: trebleStaffY - 3 * this.LINE_SPACING / 2 },
+  //   };
+  //
+  //   for (const note in noteNamePositions) {
+  //     const pos = noteNamePositions[note];
+  //     this.canvasContext.fillText(note, pos.x, pos.y);
+  //   }
+}
   // Draw a note on the staff
   private drawNote(noteInfo: any, isHovered = false, isSelected = false): void {
     const { note, octave, isSharp } = noteInfo;
