@@ -19,12 +19,15 @@ X. For all game modes, user will be able to select an instrument and octaves (mu
 
 ------The game modes and descriptions are as follows:
 X. Note Identifier: User will pick an instrument, octaves, and chromatic tones, any combination from the 12 tones, and
-the number of rounds - default is 20 rounds with an option to tick a box for "endless" mode that does not have a round limit.
-Note: If the user selects multiple instruments and multiple octaves, when a random note is played that must be identified,
-it can play the note from any octave.
-    a. the note selectin screen will be a blank grand staff and the user will click the note on the grand staff
-        i. in this mode the grandstaff will have note names toggleable to be visable/hide
-    b. maybe we can add this later, but the location of the click to identify the tone needs to match the note and octave. (C4 as middle C, for instance)
+the number of rounds - these settings will be available to the player at any point during the trainng and they can freely adjust as they see fit. default is 20 rounds with an option to tick a box for "endless" mode that does not have a round limit.
+Note: notes played will only come from selected instruments, octaves, and selected notes.
+    a. initial note selection will be done via toggleable buttons. user can select from 1 all the way up to 12 tones in any combination. the user can adjust these selections at any point during the training so it needs to stay available even during the game.
+    a. the game screen will be a blank grand staff and the user will click the note on the grand staff
+        i.
+    b. using grand staff interface. The staff will be blank, and then when the user starts the game, a random note
+           will play but NOT appear on the staff.. The user can replay the note as many times as they like. When ready, the user can click on the staff to place their guess (their guess will be blue). once the note is placed, the user will
+           have to press a "submit" button in order to lock in their answer. At this time, the correct note will appear (in green). The staff will then be availble to play any notes the user clicks. The "correct" note will stay on the screen until the user presses "Spacebar" or the "next note" button to advance to the next note.
+    c. above the staff, there will be a score being kept. "x of x correct"
 
 X. simple note player:
     a. using grand staff interface, user can click on the grandstaff and here the coresponding note.
@@ -33,6 +36,29 @@ X. simple note player:
 
 X. Harmonic/Melodic Interval Note Identifier
     a. instrument and octave range selection available like all other applications.
+    a. at the bottom after the instrument/octave selector there will be toggleable buttons for interval choice. Only one button can be toggled at a time. These buttons will be "
+        1. Major 2nds (2 semitones)
+
+        2. Minor 2nds (1 semitones)
+
+        3. Major 3rd (4 semitones)
+
+        4. Minor 3rd (3 semitones)
+
+        5. Perfect 4th (5 semitones)
+
+        6. Perfect 5th (7 semitones)
+
+        7. Major 6th (9 semitones)
+
+        8. Minor 6th (8 semitones)
+
+        9. Major 7th (11 semitones)
+
+        10. Minor 7th (10 semitones)
+
+        11. Octaves (12 semitones)
+
     a. There will be a toggle at the top for Harmonic mode or Melodic Mode:
     b. Melodic Mode:
         i. using grand staff interface. The staff will be blank, and then when the user starts the game, a random interval from the possible combinations of the interval chosen
