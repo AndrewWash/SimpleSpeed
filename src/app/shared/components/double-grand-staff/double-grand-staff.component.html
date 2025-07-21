@@ -3,6 +3,9 @@
     <button class="sharp-toggle" [class.active]="isSharpMode" (click)="toggleSharpMode()">
       ♯ Sharp
     </button>
+    <button class="note-names-toggle" [class.active]="showNoteNames" (click)="toggleNoteNames()">
+      {{ showNoteNames ? 'Hide Notes' : 'Show Notes' }}
+    </button>
   </div>
   <div class="staff-container">
     <app-grand-staff 

@@ -165,7 +165,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   // Draw note names for the selected clef
   private drawNoteNames(staffY: number): void {
     this.canvasContext.fillStyle = '#666666';
-    this.canvasContext.font = '10px sans-serif';
+    this.canvasContext.font = '22px sans-serif';
 
   //   // Draw note names for common positions
   //   const noteNamePositions: { [key: string]: { x: number, y: number } } = {
@@ -315,8 +315,8 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
       this.canvasContext.fillText('♯', x - 20, y + 5);
     }
 
-    // Draw note name if enabled or if hovered/selected
-    if (this.showNoteNames || isHovered || isSelected) {
+    // Draw note name only if enabled
+    if (this.showNoteNames) {
       // Determine note name color
       let nameColor = '#ff0000';
       if (isHovered) {
@@ -329,9 +329,9 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
           nameColor = '#3498db';
         }
       }
-      
+
       this.canvasContext.fillStyle = nameColor;
-      this.canvasContext.font = '12px sans-serif';
+      this.canvasContext.font = '18px sans-serif';
       this.canvasContext.fillText(noteKey, x + 15, y + 5);
     }
   }

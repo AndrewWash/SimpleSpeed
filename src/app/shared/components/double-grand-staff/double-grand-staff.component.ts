@@ -63,10 +63,9 @@ export class DoubleGrandStaffComponent implements OnInit {
 
   /**
    * Toggles note names visibility
-   * @param show Whether to show note names
    */
-  toggleNoteNames(show: boolean): void {
-    this.showNoteNames = show;
+  toggleNoteNames(): void {
+    this.showNoteNames = !this.showNoteNames;
   }
 
   /**
