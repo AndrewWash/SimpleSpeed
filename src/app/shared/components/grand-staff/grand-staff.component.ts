@@ -214,17 +214,35 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     const x = this.STAFF_WIDTH / 2;
     
     // Draw ledger lines if needed
-    if (position > 14 || position < -2) {
+    // Check if the note is off the main staff lines
+    // Treble staff: positions 0, 2, 4, 6, 8 (F5 to E4)
+    // Bass staff: positions 12, 14, 16, 18, 20 (A3 to G2)
+    const isOffTrebleStaff = position > 8 || position < 0;
+    const isOffBassStaff = position > 20 || (position < 12 && position >= 11);
+    
+    if (isOffTrebleStaff || isOffBassStaff) {
       // Calculate how many ledger lines are needed
-      const ledgerLinesNeeded = Math.floor(Math.abs(position - 6) / 2);
+      let ledgerLinesNeeded = 0;
       
-      for (let i = 1; i <= ledgerLinesNeeded; i++) {
-        if (position <= 0) {
-          // Above treble staff
+      if (position <= 0) {
+        // Above treble staff
+        ledgerLinesNeeded = Math.floor(Math.abs(position) / 2) + 1;
+        for (let i = 1; i <= ledgerLinesNeeded; i++) {
           this.drawLedgerLine(x, 80 - i * this.LINE_SPACING, 20);
-        } else if (position >= 12) {
-          // Below bass staff
-          this.drawLedgerLine(x, 200 + 4 * this.LINE_SPACING + i * this.LINE_SPACING, 20);
+        }
+      } else if (position > 8 && position < 12) {
+        // Below treble staff (including middle C)
+        ledgerLinesNeeded = Math.floor((position - 8) / 2);
+        for (let i = 1; i <= ledgerLinesNeeded; i++) {
+          this.drawLedgerLine(x, 80 + 4 * this.LINE_SPACING + i * this.LINE_SPACING, 20);
+        }
+      } else if (position >= 12) {
+        // Below bass staff
+        ledgerLinesNeeded = Math.floor((position - 20) / 2);
+        if (ledgerLinesNeeded > 0) {
+          for (let i = 1; i <= ledgerLinesNeeded; i++) {
+            this.drawLedgerLine(x, 200 + 4 * this.LINE_SPACING + i * this.LINE_SPACING, 20);
+          }
         }
       }
     }
