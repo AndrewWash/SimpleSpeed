@@ -122,9 +122,15 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     // Draw user notes if any
     for (let i = 0; i < this.userNotes.length; i++) {
       if (this.userNotes[i]) {
-        // Use different colors for first and second note
-        const noteColor = i === 0 ? '#3498db' : '#9b59b6'; // Blue for first, Purple for second
-        this.drawNote(this.userNotes[i], false, true, noteColor);
+        // If the note is marked as correct, use green color, otherwise use blue/purple
+        if (this.userNotes[i].isCorrect) {
+          // Use green color for correct notes
+          this.drawNote(this.userNotes[i], false, true, '#2ecc71');
+        } else {
+          // Use different colors for first and second note
+          const noteColor = i === 0 ? '#3498db' : '#9b59b6'; // Blue for first, Purple for second
+          this.drawNote(this.userNotes[i], false, true, noteColor);
+        }
       }
     }
 
