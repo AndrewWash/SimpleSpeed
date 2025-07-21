@@ -9,6 +9,7 @@ import { InstrumentSelectionComponent } from './shared/components/instrument-sel
 import { GameSelectionComponent } from './shared/components/game-selection/game-selection.component';
 import { SimpleSpeedComponent } from './features/simple-speed/components/simple-speed.component';
 import { NoteIdentifierComponent } from './features/note-identifier/components/note-identifier.component';
+import { IntervalIdentifierComponent } from './features/interval-identifier/components/interval-identifier.component';
 
 @NgModule({
   declarations: [
@@ -22,7 +23,8 @@ import { NoteIdentifierComponent } from './features/note-identifier/components/n
 		InstrumentSelectionComponent,
 		GameSelectionComponent,
 		SimpleSpeedComponent,
-		NoteIdentifierComponent
+		NoteIdentifierComponent,
+		IntervalIdentifierComponent
 	],
   providers: [],
   bootstrap: [AppComponent]

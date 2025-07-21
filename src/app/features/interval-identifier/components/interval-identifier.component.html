@@ -1,0 +1,177 @@
+<div class="container">
+  <!-- Settings Screen -->
+  <div class="settings-screen" *ngIf="showSettingsScreen">
+    <h1>Interval Identifier</h1>
+    <p class="subtitle">Train your ear to identify intervals on the grand staff</p>
+    
+    <div class="loading-status" [ngClass]="loadingStatus" *ngIf="loadingStatus !== 'loaded'">
+      <ng-container *ngIf="loadingStatus === 'loading'">
+        🎵 Loading audio files...
+      </ng-container>
+      <ng-container *ngIf="loadingStatus === 'error'">
+        ❌ Error loading audio files. Please try again.
+      </ng-container>
+    </div>
+
+    <!-- Instrument and Octave Selection -->
+    <app-instrument-selection 
+      *ngIf="loadingStatus === 'loaded'"
+      (instrumentSelected)="onInstrumentSelected($event)"
+      (octaveSelected)="onOctaveSelected($event)">
+    </app-instrument-selection>
+
+    <!-- Interval Mode Toggle -->
+    <div class="mode-toggle" *ngIf="loadingStatus === 'loaded'">
+      <h3>Interval Mode</h3>
+      
+      <div class="toggle-container">
+        <span>Melodic</span>
+        <div class="toggle-switch" [ngClass]="{'active': isHarmonicMode}" (click)="toggleHarmonicMode()">
+          <div class="slider"></div>
+        </div>
+        <span>Harmonic</span>
+      </div>
+      <p class="mode-description">
+        <ng-container *ngIf="isHarmonicMode">
+          Harmonic Mode: Notes are played one after the other (1.5s per note with 0.5s delay)
+        </ng-container>
+        <ng-container *ngIf="!isHarmonicMode">
+          Melodic Mode: Notes are played simultaneously
+        </ng-container>
+      </p>
+    </div>
+
+    <!-- Interval Selection -->
+    <div class="interval-selection" *ngIf="loadingStatus === 'loaded'">
+      <h3>Select Interval</h3>
+      <p class="interval-selection-subtext">Choose which interval will be included in the training</p>
+      
+      <div class="interval-buttons">
+        <button 
+          *ngFor="let interval of intervals" 
+          class="interval-button" 
+          [class.selected]="isIntervalSelected(interval)"
+          (click)="selectInterval(interval)">
+          {{ interval.name }} ({{ interval.semitones }} semitones)
+        </button>
+      </div>
+    </div>
+
+    <!-- Rounds Selection -->
+    <div class="rounds-selection" *ngIf="loadingStatus === 'loaded'">
+      <h3>Number of Rounds</h3>
+      
+      <div class="rounds-input">
+        <input 
+          type="number" 
+          [disabled]="endlessMode" 
+          [(ngModel)]="totalRounds" 
+          min="1" 
+          max="100">
+        
+        <div class="endless-mode-toggle">
+          <label>
+            <input type="checkbox" [(ngModel)]="endlessMode">
+            Endless Mode
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sharp/Flat Toggle -->
+    <div class="sharp-flat-toggle" *ngIf="loadingStatus === 'loaded'">
+      <h3>Notation</h3>
+      
+      <div class="toggle-container">
+        <span>Flat (♭)</span>
+        <div class="toggle-switch" [ngClass]="{'active': isSharpMode}" (click)="toggleSharpMode()">
+          <div class="slider"></div>
+        </div>
+        <span>Sharp (♯)</span>
+      </div>
+    </div>
+
+    <!-- Start Button -->
+    <div class="start-container" *ngIf="loadingStatus === 'loaded'">
+      <button 
+        class="start-button" 
+        [disabled]="!selectedInterval || selectedOctaves.length === 0 || selectedInstruments.length === 0"
+        (click)="startGame()">
+        Start Training
+      </button>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div class="game-screen" *ngIf="showGameScreen">
+    <div class="game-header">
+      <button class="back-button" (click)="backToSettings()">← Back to Settings</button>
+      <h1>Interval Identifier</h1>
+      <div class="mode-badge">{{ isHarmonicMode ? 'HARMONIC' : 'MELODIC' }}</div>
+      <div class="score-display">{{ getScore() }}</div>
+      <div class="rounds-display">{{ getRoundsText() }}</div>
+    </div>
+
+    <!-- Interval Display -->
+    <div class="interval-display">
+      <h3>Current Interval: {{ selectedInterval?.name }}</h3>
+    </div>
+
+    <!-- Double Grand Staff -->
+    <div class="grand-staff-container">
+      <app-double-grand-staff
+        [showNoteNames]="false"
+        [isSharpMode]="isSharpMode"
+        (noteSelected)="onNoteSelected($event)"
+        (noteClicked)="onNoteClicked($event)">
+      </app-double-grand-staff>
+    </div>
+
+    <!-- Playback Controls -->
+    <div class="playback-controls">
+      <button class="play-button" (click)="playCurrentInterval()">
+        <span class="play-icon">▶</span> Play Interval Again
+      </button>
+    </div>
+
+    <!-- User Guess Display -->
+    <div class="guess-display" *ngIf="userGuesses[0] || userGuesses[1]">
+      <p>Your guess: 
+        <span class="note-name" *ngIf="userGuesses[0]">
+          {{ noteDisplayNames[userGuesses[0].note + (userGuesses[0].isSharp ? 'Sharp' : '')] }}{{ userGuesses[0].octave }}
+        </span>
+        <span *ngIf="userGuesses[0] && userGuesses[1]"> - </span>
+        <span class="note-name" *ngIf="userGuesses[1]">
+          {{ noteDisplayNames[userGuesses[1].note + (userGuesses[1].isSharp ? 'Sharp' : '')] }}{{ userGuesses[1].octave }}
+        </span>
+      </p>
+    </div>
+
+    <!-- Submit Button -->
+    <div class="submit-container">
+      <button 
+        class="submit-button" 
+        [disabled]="!userGuesses[0] || !userGuesses[1] || isGuessSubmitted"
+        (click)="submitGuess()">
+        Submit Answer
+      </button>
+    </div>
+
+    <!-- Result Display -->
+    <div class="result-display" *ngIf="isGuessSubmitted">
+      <div class="result" [ngClass]="{'correct': isCorrectGuess, 'incorrect': !isCorrectGuess}">
+        <p *ngIf="isCorrectGuess">Correct! 🎉</p>
+        <p *ngIf="!isCorrectGuess">
+          Incorrect. The correct interval was: 
+          <span class="note-name">{{ currentInterval.firstNote.displayName }} - {{ currentInterval.secondNote.displayName }}</span>
+        </p>
+      </div>
+      
+      <button class="next-button" (click)="nextRound()">
+        Next Interval
+      </button>
+      
+      <p class="keyboard-hint">Press Spacebar to continue</p>
+    </div>
+  </div>
+</div>
