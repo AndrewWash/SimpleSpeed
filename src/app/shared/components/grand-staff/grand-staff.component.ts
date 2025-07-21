@@ -294,7 +294,12 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     if (isHovered) {
       fillColor = '#3498db';
     } else if (isSelected) {
-      fillColor = '#3498db';
+      // If the note is marked as correct, use green color
+      if (noteInfo.isCorrect) {
+        fillColor = '#2ecc71'; // Green color for correct note
+      } else {
+        fillColor = '#3498db';
+      }
     }
 
     // Draw the note
@@ -312,7 +317,20 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
 
     // Draw note name if enabled or if hovered/selected
     if (this.showNoteNames || isHovered || isSelected) {
-      this.canvasContext.fillStyle = isHovered ? '#3498db' : (isSelected ? '#3498db' : '#ff0000');
+      // Determine note name color
+      let nameColor = '#ff0000';
+      if (isHovered) {
+        nameColor = '#3498db';
+      } else if (isSelected) {
+        // If the note is marked as correct, use green color
+        if (noteInfo.isCorrect) {
+          nameColor = '#2ecc71'; // Green color for correct note
+        } else {
+          nameColor = '#3498db';
+        }
+      }
+      
+      this.canvasContext.fillStyle = nameColor;
       this.canvasContext.font = '12px sans-serif';
       this.canvasContext.fillText(noteKey, x + 15, y + 5);
     }
@@ -470,28 +488,6 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     return `piano_${this.selectedNote.note}${this.selectedNote.octave}`;
   }
 
-  // Show feedback
-  showFeedback(isCorrect: boolean, correctNote: any = null): void {
-    // Draw feedback on the canvas
-    const feedbackY = 40;
-
-    this.canvasContext.font = '20px sans-serif';
-    this.canvasContext.textAlign = 'center';
-
-    if (isCorrect) {
-      this.canvasContext.fillStyle = '#2ecc71';
-      this.canvasContext.fillText('Correct!', this.STAFF_WIDTH / 2, feedbackY);
-    } else {
-      this.canvasContext.fillStyle = '#e74c3c';
-      this.canvasContext.fillText('Incorrect', this.STAFF_WIDTH / 2, feedbackY);
-
-      if (correctNote) {
-        this.canvasContext.fillText(`The correct note was: ${correctNote.displayName}`, this.STAFF_WIDTH / 2, feedbackY + 30);
-      }
-    }
-
-    this.canvasContext.textAlign = 'left';
-  }
 
   // Show the correct note
   showCorrectNote(noteInfo: any): void {
@@ -502,7 +498,8 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     this.selectedNote = {
       note: noteInfo.note,
       octave: noteInfo.octave,
-      isSharp: noteInfo.isSharp
+      isSharp: noteInfo.isSharp,
+      isCorrect: true  // Mark as correct to display in green
     };
 
     this.drawGrandStaff();

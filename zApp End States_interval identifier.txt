@@ -1,0 +1,60 @@
+X. Harmonic/Melodic Interval Note Identifier
+    a. instrument and octave range selection available like all other applications.
+    a. at the bottom after the instrument/octave selector there will be toggleable buttons for interval choice. Only one button can be toggled at a time. These buttons will be "
+        1. Major 2nds (2 semitones)
+
+        2. Minor 2nds (1 semitones)
+
+        3. Major 3rd (4 semitones)
+
+        4. Minor 3rd (3 semitones)
+
+        5. Perfect 4th (5 semitones)
+
+        6. Perfect 5th (7 semitones)
+
+        7. Major 6th (9 semitones)
+
+        8. Minor 6th (8 semitones)
+
+        9. Major 7th (11 semitones)
+
+        10. Minor 7th (10 semitones)
+
+        11. Octaves (12 semitones)
+    a. the combinations of the intervals can be found in the intervals section below.
+
+    a. There will be a toggle at the top for Harmonic mode or Melodic Mode:
+    b. Melodic Mode:
+        i. using grand staff interface. The staff will be blank, and then when the user starts the game, a random interval from the possible combinations of the interval chosen
+    will play. The user can replay the interval as many times as they like. When ready, the user can click on the staff to place the correct notes of the interval. once the notes are placed, the user will
+    have to press a "submit" button in order to lock in their answer. At this time, the correct notes will "fade in" to reveal the correct tones. The tones can then be clicked on in order to hear them as many times and in any order the user wishes.
+    To move to the next trial, the user presses the "next" button
+    c. Harmonic mode:
+        i. Will be very similar, but instead of playing both notes together (melodic mode), the notes will be played one after the other from the bottom up. 1500ms per note with a 500ms delay between each note. Everything else works the same.
+
+
+---REFERENCES FOR NOTE/CHORD INFO---
+INTERVALS:
+    1. Major 2nds (2 semitones)
+        - C-D; C#-D#; D-E; D#-F; E-F#; F-G; F#-G#; G-A; G#-A#; A-B; A#-C; B-C#
+    2. Minor 2nds (1 semitones)
+        - C–C#; C#–D; D–D#; D#–E; E–F; F–F#; F#–G; G–G#; G#–A; A–A#; A#–B; B–C;
+    3. Major 3rd (4 semitones)
+        - C–E; C#–F; D–F#; D#–G; E–G#; F–A; F#–A#; G–B; G#–C; A–C#; A#–D; B–D#;
+    4. Minor 3rd (3 semitones)
+        - C–D#; C#–E; D–F; D#–F#; E–G; F–G#; F#–A; G–A#; G#–B; A–C; A#–C#; B–D;
+    5. Perfect 4th (5 semitones)
+        - C–F; C#–F#; D–G; D#–G#; E–A; F–A#; F#–B; G–C; G#–C#; A–D; A#–D#; B–E;
+    6. Perfect 5th (7 semitones)
+        - C–G; C#–G#; D–A; D#–A#; E–B; F–C; F#–C#; G–D; G#–D#; A–E; A#–F; B–F#;
+    7. Major 6th (9 semitones)
+        - C–A; C#–A#; D–B; D#–C; E–C#; F–D; F#–D#; G–E; G#–F; A–F#; A#–G; B–G#;
+    8. Minor 6th (8 semitones)
+        - C–G#; C#–A; D–A#; D#–B; E–C; F–C#; F#–D; G–D#; G#–E; A–F; A#–F#; B–G;
+    9. Major 7th (11 semitones)
+        - C–B; C#–C; D–C#; D#–D; E–D#; F–E; F#–F; G–F#; G#–G; A–G#; A#–A; B–A#;
+    10. Minor 7th (10 semitones)
+        - C–A#; C#–B; D–C; D#–C#; E–D; F–D#; F#–E; G–F; G#–F#; A–G; A#–G#; B–A;
+    11. Octaves (12 semitones)
+        - C–C; C#–C#; D–D; D#–D#; E–E; F–F; F#–F#; G–G; G#–G#; A–A; A#–A#; B–B;

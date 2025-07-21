@@ -14,6 +14,8 @@ import { GrandStaffContextService } from '../../../shared/components/grand-staff
   imports: [CommonModule, FormsModule, InstrumentSelectionComponent, DoubleGrandStaffComponent]
 })
 export class NoteIdentifierComponent implements OnInit {
+  @ViewChild(DoubleGrandStaffComponent) doubleGrandStaff!: DoubleGrandStaffComponent;
+  
   // Screen state
   showSettingsScreen = true;
   showGameScreen = false;
@@ -30,7 +32,7 @@ export class NoteIdentifierComponent implements OnInit {
   // Selection state
   selectedInstruments: string[] = ['piano'];
   selectedOctaves: string[] = ['4'];
-  selectedNotes: string[] = [...this.baseNotes, ...this.baseSharpNotes]; // Default to all notes
+  selectedNotes: string[] = ['C', 'D']; // Default to only C and D
   totalRounds = 20;
   endlessMode = false;
   activeNotes: string[] = [];
@@ -164,7 +166,13 @@ export class NoteIdentifierComponent implements OnInit {
     this.currentRound++;
     this.isGuessSubmitted = false;
     this.userGuess = null;
+    this.isCorrectGuess = false;
     this.grandStaffContextService.clearNote();
+    
+    // Redraw the staff to clear any feedback or correct note display
+    if (this.doubleGrandStaff) {
+      this.doubleGrandStaff.reset();
+    }
 
     // Select a random note from active notes
     if (this.activeNotes.length > 0) {
@@ -223,8 +231,9 @@ export class NoteIdentifierComponent implements OnInit {
   
   // Handle note clicks from grand staff
   onNoteClicked(note: any): void {
-    // Play the clicked note if available
-    if (note && this.audioFiles) {
+    // Only play sound if the guess has been submitted or we're in the result phase
+    // This prevents cheating during the guessing phase
+    if (this.isGuessSubmitted && note && this.audioFiles) {
       const instrument = this.selectedInstruments.length > 0 ? this.selectedInstruments[0] : 'piano';
       const octave = note.octave.toString();
       const noteName = note.note + (note.isSharp ? 'Sharp' : '') + octave;
@@ -269,6 +278,18 @@ export class NoteIdentifierComponent implements OnInit {
     if (this.isCorrectGuess) {
       this.correctAnswers++;
     }
+
+    if (!this.isCorrectGuess) {
+      // Show the correct note on the staff
+      this.doubleGrandStaff.showCorrectNote({
+        note: correctNote,
+        octave: correctOctave,
+        isSharp: correctNote.includes('Sharp')
+      });
+    }
+    
+    // Play the correct note sound after submission
+    this.playCurrentNote();
   }
 
   // Get the score as a string
