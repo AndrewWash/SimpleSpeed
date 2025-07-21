@@ -1,4 +1,9 @@
 <div class="grand-staff-container">
+  <div class="controls">
+    <button class="sharp-toggle" [class.active]="sharpModeEnabled" (click)="toggleSharpMode()">
+      ♯ Sharp
+    </button>
+  </div>
   <canvas #grandStaffCanvas 
           (click)="onCanvasClick($event)" 
           (mousemove)="onCanvasMouseMove($event)" 

@@ -17,13 +17,14 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   private readonly STAFF_WIDTH = 600;
   private readonly STAFF_HEIGHT = 300;
   private readonly STAFF_MARGIN = 50;
-  private readonly CLEF_WIDTH = 40;
+  //private readonly CLEF_WIDTH = 40;
   private readonly NOTE_RADIUS = 8;
 
   // State variables
   private canvasContext!: CanvasRenderingContext2D;
   private hoveredNote: any = null;
   private selectedNote: any = null;
+  public sharpModeEnabled: boolean = false;
 
   // Note positions on the grand staff (relative to the middle line of the treble clef)
   private readonly notePositions: { [key: string]: number } = {
@@ -89,7 +90,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     this.drawBassClef(this.STAFF_MARGIN, bassStaffY);
     
     // Draw middle C ledger line
-    this.drawLedgerLine(this.STAFF_MARGIN + this.CLEF_WIDTH + 20, trebleStaffY + (this.STAFF_LINES * this.LINE_SPACING) + this.LINE_SPACING, 20);
+   // this.drawLedgerLine(this.STAFF_MARGIN + this.CLEF_WIDTH + 20, trebleStaffY + (this.STAFF_LINES * this.LINE_SPACING) + this.LINE_SPACING, 20);
     
     // Draw note names if enabled
     if (this.showNoteNames) {
@@ -284,9 +285,17 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
     const y = event.clientY - rect.top;
     
     // Determine which note was clicked
-    const clickedNote = this.getNoteFromPosition(x, y);
+    let clickedNote = this.getNoteFromPosition(x, y);
     
     if (clickedNote) {
+      // If sharp mode is enabled and the note can have a sharp version
+      if (this.sharpModeEnabled && this.canBeSharp(clickedNote.note)) {
+        // Convert to sharp version if it's not already sharp
+        if (!clickedNote.isSharp) {
+          clickedNote = {...clickedNote, isSharp: true};
+        }
+      }
+      
       this.selectedNote = clickedNote;
       this.noteSelected.emit(clickedNote);
       this.noteClicked.emit(clickedNote);
@@ -348,11 +357,11 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
         };
       }
     }
-    
+
     // If no exact match, find the closest note
     let closestNote = null;
     let minDistance = Infinity;
-    
+
     for (const noteKey in this.notePositions) {
       const distance = Math.abs(this.notePositions[noteKey] - position);
       if (distance < minDistance) {
@@ -360,22 +369,39 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
         closestNote = noteKey;
       }
     }
-    
+
     if (closestNote) {
       const note = closestNote.replace(/\d+$/, '');
       const octave = closestNote.slice(-1);
-      
+
       return {
         note,
         octave,
         isSharp: note.includes('Sharp')
       };
     }
-    
+
     return null;
   }
 
   // Public methods that can be called from parent components
+
+  // Toggle sharp mode
+  toggleSharpMode(): void {
+    this.sharpModeEnabled = !this.sharpModeEnabled;
+    // Redraw if there's a selected note to update its display
+    if (this.selectedNote) {
+      this.drawGrandStaff();
+    }
+  }
+  
+  // Check if a note can have a sharp version (E and B cannot have sharps)
+  private canBeSharp(note: string): boolean {
+    // Notes that can have sharps: C, D, F, G, A
+    return !note.includes('E') && !note.includes('B') && !note.includes('Sharp');
+  }
+
+
 
   // Reset the grand staff
   reset(): void {
