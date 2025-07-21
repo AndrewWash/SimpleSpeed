@@ -15,9 +15,10 @@ export class AppComponent implements OnInit {
 
   // Game selection properties
   selectedGame: string | null = null;
-  
+
   // Grand staff properties
   showNoteNames = false;
+  clefType: 'treble' | 'bass' = 'treble'; // Default to treble clef
   selectedNote: any = null;
   audioFiles: any = null;
 
@@ -34,14 +35,14 @@ export class AppComponent implements OnInit {
       console.log('Audio files loaded successfully');
     });
   }
-  
+
   // Game selection methods
   onGameSelected(gameId: string): void {
     console.log('Game selected:', gameId);
     this.selectedGame = gameId;
     // Here we would load the specific game component
   }
-  
+
   backToGameSelection(): void {
     this.selectedGame = null;
   }

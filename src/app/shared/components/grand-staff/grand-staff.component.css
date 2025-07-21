@@ -1,13 +1,13 @@
 .grand-staff-container {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  margin: 20px 0;
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin: -10px 0;
 }
 
 canvas {
-  display: block;
-  margin: 0 auto;
-  cursor: pointer;
-  border-radius: 4px;
+    display: block;
+    margin: 0 auto;
+    cursor: pointer;
+    border-radius: 4px;
 }

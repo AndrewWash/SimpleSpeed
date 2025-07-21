@@ -5,6 +5,11 @@
   font-family: Arial, sans-serif;
 }
 
+.staff-container {
+    display: flex;
+    flex-direction: column;
+}
+
 header {
   margin-bottom: 30px;
   text-align: center;
