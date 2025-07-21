@@ -139,7 +139,7 @@
     </div>
 
     <!-- User Guess Display -->
-    <div class="guess-display" *ngIf="userGuess">
+    <div class="guess-display" *ngIf="userGuess && areNotesShown()">
       <p>Your guess: <span class="note-name">{{ noteDisplayNames[userGuess.note + (userGuess.isSharp ? 'Sharp' : '')] }}{{ userGuess.octave }}</span></p>
     </div>
 

@@ -308,6 +308,11 @@ export class NoteIdentifierComponent implements OnInit {
     return `Round ${this.currentRound} of ${this.totalRounds}`;
   }
   
+  // Check if notes are being shown
+  areNotesShown(): boolean {
+    return this.doubleGrandStaff && this.doubleGrandStaff.showNoteNames;
+  }
+  
   // Handle keyboard events
   @HostListener('window:keydown', ['$event'])
   handleKeyboardEvent(event: KeyboardEvent): void {
