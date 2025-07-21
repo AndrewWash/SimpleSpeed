@@ -1,0 +1,23 @@
+<div class="double-grand-staff-container">
+  <div class="sharp-control">
+    <button class="sharp-toggle" [class.active]="isSharpMode" (click)="toggleSharpMode()">
+      ♯ Sharp
+    </button>
+  </div>
+  <div class="staff-container">
+    <app-grand-staff 
+      [showNoteNames]="showNoteNames"
+      [clefType]="'treble'"
+      [isSharpMode]="isSharpMode"
+      (noteSelected)="onNoteSelected($event)"
+      (noteClicked)="onNoteClicked($event)">
+    </app-grand-staff>
+    <app-grand-staff 
+      [showNoteNames]="showNoteNames"
+      [clefType]="'bass'"
+      [isSharpMode]="isSharpMode"
+      (noteSelected)="onNoteSelected($event)"
+      (noteClicked)="onNoteClicked($event)">
+    </app-grand-staff>
+  </div>
+</div>

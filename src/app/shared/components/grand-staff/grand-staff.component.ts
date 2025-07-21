@@ -9,13 +9,16 @@ import {
 	AfterViewInit,
 	ChangeDetectorRef
 } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { GrandStaffContextService } from './grand-staff-context.service';
 
 @Component({
   selector: 'app-grand-staff',
   templateUrl: './grand-staff.component.html',
-  styleUrls: ['./grand-staff.component.css']
+  styleUrls: ['./grand-staff.component.css'],
+  standalone: true,
+  imports: [CommonModule]
 })
 export class GrandStaffComponent implements OnInit, AfterViewInit {
   @Input() showNoteNames: boolean = false;

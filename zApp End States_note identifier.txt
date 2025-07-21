@@ -1,0 +1,14 @@
+
+
+------The game modes and descriptions are as follows:
+X. Note Identifier: User will pick an instrument, octaves, and chromatic tones, any combination from the 12 tones, and
+the number of rounds - these settings will be available to the player at any point during the trainng and they can freely adjust as they see fit. default is 20 rounds with an option to tick a box for "endless" mode that does not have a round limit.
+Note: notes played will only come from selected instruments, octaves, and selected notes.
+    a. initial note selection will be done via toggleable buttons. user can select from 1 all the way up to 12 tones in any combination. the user can adjust these selections at any point during the training so it needs to stay available even during the game.
+    a. the game screen will be a blank grand staff and the user will click the note on the grand staff
+        i.
+    b. using grand staff interface. The staff will be blank, and then when the user starts the game, a random note
+           will play but NOT appear on the staff.. The user can replay the note as many times as they like. When ready, the user can click on the staff to place their guess (their guess will be blue). once the note is placed, the user will
+           have to press a "submit" button in order to lock in their answer. At this time, the correct note will appear (in green). The staff will then be availble to play any notes the user clicks. The "correct" note will stay on the screen until the user presses "Spacebar" or the "next note" button to advance to the next note.
+           ii. if the note guess was wrong, the note the user inputted will turn red.
+    c. above the staff, there will be a score being kept. "x of x correct"

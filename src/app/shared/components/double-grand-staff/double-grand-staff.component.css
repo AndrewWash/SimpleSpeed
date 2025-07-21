@@ -1,0 +1,36 @@
+.double-grand-staff-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  margin: 0px auto;
+}
+
+.sharp-control {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.sharp-toggle {
+  padding: 8px 16px;
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.2s;
+}
+
+.sharp-toggle.active {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.staff-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 600px;
+  gap: 0px;
+}
