@@ -42,6 +42,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
   private hoveredNote: any = null;
   private selectedNote: any = null;
   private userNotes: any[] = [null, null]; // Array to store user notes [firstNote, secondNote]
+  private hasCorrectNote: boolean = false; // Flag to track if we're showing a correct answer note
 
   // Note positions on the grand staff (relative to the middle line of the treble clef)
   private readonly notePositions: { [key: string]: number } = {
@@ -61,7 +62,7 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
 	  this.grandStaffContextService.clearNote$.pipe(
 		  takeUntilDestroyed()
 	  ).subscribe(() => {
-			this.reset();
+			this.clearAllNotes(); // Use clearAllNotes to clear all notes including correct notes
 	  });
   }
 
@@ -374,7 +375,11 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
         }
       }
 
-			this.grandStaffContextService.clearNote();
+      // Don't clear notes if we have a correct note displayed
+      if (!this.hasCorrectNote) {
+        this.grandStaffContextService.clearNote();
+      }
+      
       this.selectedNote = clickedNote;
       this.noteSelected.emit(clickedNote);
       this.noteClicked.emit(clickedNote);
@@ -492,10 +497,21 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
 
 
 
-  // Reset the grand staff
+  // Reset the grand staff but preserve correct notes
   reset(): void {
+    // If we have a correct note displayed, preserve it
+    if (!this.hasCorrectNote) {
+      this.selectedNote = null;
+    }
+    this.userNotes = [null, null]; // Clear user notes
+    this.drawGrandStaff();
+  }
+  
+  // Clear all notes including correct notes
+  clearAllNotes(): void {
     this.selectedNote = null;
     this.userNotes = [null, null]; // Clear user notes
+    this.hasCorrectNote = false; // Reset the correct note flag
     this.drawGrandStaff();
   }
 
@@ -521,6 +537,8 @@ export class GrandStaffComponent implements OnInit, AfterViewInit {
       isSharp: noteInfo.isSharp,
       isCorrect: true  // Mark as correct to display in green
     };
+    
+    this.hasCorrectNote = true; // Set flag to indicate we're showing a correct answer
 
     this.drawGrandStaff();
   }
