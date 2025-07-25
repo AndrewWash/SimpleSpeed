@@ -79,6 +79,20 @@
       </div>
     </div>
 
+    <!-- Random Notes Mode Toggle -->
+    <div class="random-notes-toggle" *ngIf="loadingStatus === 'loaded'">
+      <h3>Random Notes Mode</h3>
+      <p class="toggle-description">Play a sequence of 5 random notes before each guess</p>
+      
+      <div class="toggle-container">
+        <span>Off</span>
+        <div class="toggle-switch" [ngClass]="{'active': isRandomNotesMode}" (click)="toggleRandomNotesMode()">
+          <div class="slider"></div>
+        </div>
+        <span>On</span>
+      </div>
+    </div>
+
     <!-- Start Button -->
     <div class="start-container" *ngIf="loadingStatus === 'loaded'">
       <button 
@@ -133,9 +147,12 @@
 
     <!-- Playback Controls -->
     <div class="playback-controls">
-      <button class="play-button" (click)="playCurrentNote()">
+      <button class="play-button" [disabled]="isPlayingRandomSequence" (click)="playCurrentNote()">
         <span class="play-icon">▶</span> Play Note Again
       </button>
+      <div *ngIf="isPlayingRandomSequence" class="sequence-indicator">
+        Playing random notes sequence...
+      </div>
     </div>
 
     <!-- User Guess Display -->

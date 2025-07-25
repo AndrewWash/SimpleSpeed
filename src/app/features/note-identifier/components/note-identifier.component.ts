@@ -45,6 +45,8 @@ export class NoteIdentifierComponent implements OnInit {
   isGuessSubmitted = false;
   isCorrectGuess = false;
   isSharpMode = false;
+  isRandomNotesMode = false; // Toggle for random notes sequence
+  isPlayingRandomSequence = false; // Flag to track if a random notes sequence is in progress
 
   // Note display mapping
   noteDisplayNames: { [key: string]: string } = {
@@ -111,6 +113,11 @@ export class NoteIdentifierComponent implements OnInit {
   // Toggle sharp mode
   toggleSharpMode(): void {
     this.isSharpMode = !this.isSharpMode;
+  }
+
+  // Toggle random notes mode
+  toggleRandomNotesMode(): void {
+    this.isRandomNotesMode = !this.isRandomNotesMode;
   }
 
   // Update active notes based on selected instruments, octaves, and notes
@@ -194,13 +201,65 @@ export class NoteIdentifierComponent implements OnInit {
         displayName: this.noteDisplayNames[note] + octave
       };
       
-      // Play the note
-      this.playCurrentNote();
+      // If random notes mode is enabled, play a sequence of random notes
+      if (this.isRandomNotesMode) {
+        // Set flag to indicate a random sequence is in progress
+        this.isPlayingRandomSequence = true;
+        
+        // Disable UI during the sequence
+        const playButton = document.querySelector('.play-button') as HTMLButtonElement;
+        if (playButton) playButton.disabled = true;
+        
+        // Play the sequence of random notes
+        this.playRandomNote() // First note
+          .then(() => this.playRandomNote()) // Second note
+          .then(() => this.playRandomNote()) // Third note
+          .then(() => this.playNoiseSound()) // Noise sound
+          .then(() => this.playRandomNote()) // Fourth note
+          .then(() => this.playRandomNote()) // Fifth note
+          .then(() => {
+            // Wait 1500ms before playing the actual note
+            return new Promise<void>(resolve => {
+              setTimeout(() => {
+                resolve();
+              }, 1500);
+            });
+          })
+          .then(() => {
+            // Reset flag as sequence is complete
+            this.isPlayingRandomSequence = false;
+            
+            // Re-enable UI
+            if (playButton) playButton.disabled = false;
+            
+            // Play the actual note for the round
+            this.playCurrentNote();
+          })
+          .catch(error => {
+            console.error('Error playing random notes sequence:', error);
+            
+            // Reset flag in case of error
+            this.isPlayingRandomSequence = false;
+            
+            // Re-enable UI and play the actual note in case of error
+            if (playButton) playButton.disabled = false;
+            this.playCurrentNote();
+          });
+      } else {
+        // Just play the note for the round
+        this.playCurrentNote();
+      }
     }
   }
 
   // Play the current note
   playCurrentNote(): void {
+    // Don't play if a random sequence is in progress
+    if (this.isPlayingRandomSequence) {
+      console.log('Random notes sequence in progress, skipping playCurrentNote');
+      return;
+    }
+    
     if (this.currentNote && this.audioFiles) {
       const { instrument, note, octave } = this.currentNote;
       const noteWithOctave = note + octave;
@@ -223,6 +282,74 @@ export class NoteIdentifierComponent implements OnInit {
         console.error('Error playing audio:', error);
       }
     }
+  }
+  
+  // Play a random note from the entire sound pool
+  playRandomNote(duration: number = 800): Promise<void> {
+    return new Promise((resolve) => {
+      if (this.audioFiles) {
+        // Get all available instruments
+        const instruments = Object.keys(this.audioFiles);
+        
+        // Select a random instrument
+        const randomInstrument = instruments[Math.floor(Math.random() * instruments.length)];
+        
+        // Get all available octaves for this instrument
+        const octaves = Object.keys(this.audioFiles[randomInstrument]);
+        
+        // Select a random octave
+        const randomOctave = octaves[Math.floor(Math.random() * octaves.length)];
+        
+        // Get all available notes for this instrument and octave
+        const notes = Object.keys(this.audioFiles[randomInstrument][randomOctave]);
+        
+        // Select a random note
+        const randomNote = notes[Math.floor(Math.random() * notes.length)];
+        
+        try {
+          // Check if the audio file exists for this note
+          if (this.audioFiles[randomInstrument][randomOctave][randomNote] && 
+              this.audioFiles[randomInstrument][randomOctave][randomNote].audio) {
+            
+            // Play the audio
+            const audio = this.audioFiles[randomInstrument][randomOctave][randomNote].audio.cloneNode() as HTMLAudioElement;
+            audio.currentTime = 0; // Reset to start
+            audio.play();
+            
+            // Resolve after the specified duration
+            setTimeout(() => {
+              resolve();
+            }, duration);
+          } else {
+            console.warn(`Audio not found for random note: ${randomNote}`);
+            resolve();
+          }
+        } catch (error) {
+          console.error('Error playing random audio:', error);
+          resolve();
+        }
+      } else {
+        resolve();
+      }
+    });
+  }
+  
+  // Play the noise sound
+  playNoiseSound(): Promise<void> {
+    return new Promise((resolve) => {
+      try {
+        const audio = new Audio('assets/sounds/Pnoise1500ms.wav');
+        audio.play();
+        
+        // Resolve after the sound finishes (approximately 1500ms)
+        setTimeout(() => {
+          resolve();
+        }, 1500);
+      } catch (error) {
+        console.error('Error playing noise sound:', error);
+        resolve();
+      }
+    });
   }
 
   // Handle note selection from grand staff
