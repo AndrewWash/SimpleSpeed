@@ -78,19 +78,6 @@
       </div>
     </div>
 
-    <!-- Sharp/Flat Toggle -->
-    <div class="sharp-flat-toggle" *ngIf="loadingStatus === 'loaded'">
-      <h3>Notation</h3>
-      
-      <div class="toggle-container">
-        <span>Flat (♭)</span>
-        <div class="toggle-switch" [ngClass]="{'active': isSharpMode}" (click)="toggleSharpMode()">
-          <div class="slider"></div>
-        </div>
-        <span>Sharp (♯)</span>
-      </div>
-    </div>
-
     <!-- Random Notes Mode Toggle -->
     <div class="random-notes-toggle" *ngIf="loadingStatus === 'loaded'">
       <h3>Random Notes Mode</h3>
