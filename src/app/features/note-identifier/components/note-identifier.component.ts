@@ -285,7 +285,7 @@ export class NoteIdentifierComponent implements OnInit {
   }
   
   // Play a random note from the entire sound pool
-  playRandomNote(duration: number = 800): Promise<void> {
+  playRandomNote(duration: number = 650): Promise<void> {
     return new Promise((resolve) => {
       if (this.audioFiles) {
         // Get all available instruments
