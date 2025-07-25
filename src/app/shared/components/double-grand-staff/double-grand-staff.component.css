@@ -34,3 +34,26 @@
   max-width: 600px;
   gap: 0px;
 }
+
+/* Style for grand staff components */
+.staff-container app-grand-staff {
+  display: block;
+  background-color: #ffffff; /* Light background in light mode */
+}
+
+/* Style for canvas elements inside grand staff components */
+.staff-container app-grand-staff canvas {
+  background-color: #ffffff; /* Light background in light mode */
+  border-radius: 4px;
+}
+
+/* Dark mode styles */
+@media (prefers-color-scheme: dark) {
+  .staff-container app-grand-staff {
+    background-color: #f0f0f0; /* Lighter background in dark mode */
+  }
+  
+  .staff-container app-grand-staff canvas {
+    background-color: #f0f0f0; /* Lighter background in dark mode */
+  }
+}
